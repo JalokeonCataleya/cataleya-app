@@ -4,9 +4,9 @@
 // Strategia: rete prima (così vedi sempre l'ultima versione), copia salvata se offline.
 // Le chiamate al Google Script NON passano da qui: i dati offline li gestisce l'app.
 
-const CACHE = 'cataleya-v3-2';
+const CACHE = 'cataleya-v3-3';
 const FILE_APP = [
-  './cataleya-app.html', './magazzino.js', './magazzino-3d.js',
+  './cataleya-app.html', './magazzino.js', './magazzino-3d.js', './luci.html',
   './vendor/three-r128.min.js', './vendor/OrbitControls-r128.js'
 ];
 
