@@ -152,12 +152,15 @@
             stanza.add(r);
         });
         box(stanza, 2, 125, 26, opaco(0xE0CFA8), 277, 0, 98, false);
-        // Armadietto alto: appena entri, nell'angolo a destra (posizione data da Stefano, misure ancora a occhio)
-        const ARM = { x: 3, z: W - 40, w: 50, h: 150, d: 40 };
+        // Armadietto alto: appena entri, nell'angolo a destra (posizione e misure date da Stefano: 47 x 59 x 139 cm).
+        // L'anta guarda l'interno: la profondità (59) va lungo x, la larghezza (47) lungo z
+        const ARM = { x: 3, z: W - 47, w: 59, h: 139, d: 47 };
         const arancio = opaco(0xf26a1b);
         box(stanza, 8, 26, 8, arancio, L - 50, 100, W - 12, false);
         box(stanza, 8, 26, 8, arancio, L - 60, 100, W - 12, false);
         box(stanza, ARM.w, ARM.h, ARM.d, new T.MeshLambertMaterial({ color: 0xC9A36B, transparent: true, opacity: 0.35, depthWrite: false }), ARM.x, 0, ARM.z, true);
+        box(stanza, 1.5, ARM.h - 6, ARM.d - 4, new T.MeshLambertMaterial({ color: 0xA87B45, transparent: true, opacity: 0.6, depthWrite: false }), ARM.x + ARM.w, 3, ARM.z + 2, true);
+        box(stanza, 3, 14, 2, scuro, ARM.x + ARM.w + 1.5, 68, ARM.z + 7, false);
         etichetta(stanza, 'Armadietto alto', ARM.x + ARM.w / 2, ARM.h + 10, ARM.z + ARM.d / 2, 14);
 
         // Zone che si illuminano (e che si possono toccare)
