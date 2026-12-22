@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-app-version="v3-2026.12.22-b">
+<html lang="it" data-app-version="v3-2026.12.22-c">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1566,6 +1566,10 @@
         .mag-luoghi { margin: 0; }
         .mag-luoghi small { opacity: 0.7; }
         .mag-item.sel { border-color: var(--accent-aqua); border-left-color: var(--accent-aqua); }
+        /* Luci */
+        .luci-stage { position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: #122d2f; padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+        .luci-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+        @media (min-width: 900px) { .luci-stage { padding-bottom: 90px; } }
         /* ==================== FINE CATALEYA v3 ==================== */
 
     </style>
@@ -1739,6 +1743,11 @@
                     <span class="dash-qa-icon">📦</span>Cerca in magazzino
                 </button>
 
+                <!-- Luci -->
+                <button class="dash-qa-btn secondary" onclick="switchDrawerPage('luci')">
+                    <span class="dash-qa-icon">💡</span>Luci in 3D (prova)
+                </button>
+
                 <!-- Cambusa da rifornire -->
                 <div class="dash-section-head">
                     <span class="dash-section-title">🍞 Cambusa da rifornire</span>
@@ -1796,7 +1805,7 @@
 
                 <!-- Versione app (per verificare di vedere l'ultima versione) -->
                 <div style="text-align: center; padding: 16px 0; opacity: 0.4; font-size: 11px; font-family: monospace;">
-                    app v3-2026.12.22-b
+                    app v3-2026.12.22-c
                 </div>
 
                 <!-- Script di aggiornamento data e saluto hero -->
@@ -2701,6 +2710,11 @@
                 <p class="tiny text-tertiary">L'elenco si modifica su Notion: qui si consulta soltanto.</p>
             </div>
         </div>
+    </div>
+
+    <!-- ==================== LUCI (tutto in luci.html, caricata alla prima apertura) ==================== -->
+    <div id="page-luci" class="page">
+        <div class="luci-stage"><iframe id="luci-frame" title="Luci di Cataleya in 3D"></iframe></div>
     </div>
 
     <!-- ==================== DOCUMENTI ==================== -->
@@ -4891,7 +4905,7 @@ renderTripsList();
         // Cambusa, Documenti, Calendario, Interventi, Backup
         // ═════════════════════════════════════════════════════════════════
         const PAGE_TAB = {
-            dashboard: 'home', trips: 'nav',
+            dashboard: 'home', luci: 'home', trips: 'nav',
             engine: 'manut', maintenance: 'manut', interventi: 'manut', calendar: 'manut', scadenze: 'manut', magazzino: 'manut',
             cambusa: 'cambusa', docs: 'docs', altro: ''
         };
@@ -5633,6 +5647,7 @@ renderTripsList();
             if (page === 'altro') _renderAltroSync();
             if (page === 'calendar') renderCalendario();
             if (page === 'trips') _mostraGps();
+            if (page === 'luci') { const f = document.getElementById('luci-frame'); if (!f.getAttribute('src')) f.src = 'luci.html'; }
             if (window.Magazzino) { if (page === 'magazzino') Magazzino.apri(); else Magazzino.chiudi(); }
         }
 
