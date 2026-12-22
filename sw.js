@@ -4,12 +4,16 @@
 // Strategia: rete prima (così vedi sempre l'ultima versione), copia salvata se offline.
 // Le chiamate al Google Script NON passano da qui: i dati offline li gestisce l'app.
 
-const CACHE = 'cataleya-v3-1';
+const CACHE = 'cataleya-v3-2';
+const FILE_APP = [
+  './cataleya-app.html', './magazzino.js', './magazzino-3d.js',
+  './vendor/three-r128.min.js', './vendor/OrbitControls-r128.js'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(['./cataleya-app.html']).catch(() => {}))
+      .then(c => Promise.all(FILE_APP.map(f => c.add(f).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
