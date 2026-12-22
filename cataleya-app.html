@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-app-version="v3-2026.11.12">
+<html lang="it" data-app-version="v3-2026.12.22">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1550,6 +1550,22 @@
         .cal-dot.cam { background: var(--success); }
         .cal-dot.usc { background: var(--accent-aqua); }
         @media (max-width: 480px) { .cal-cell { border-radius: 8px; font-size: 13px; } }
+
+        /* Magazzino */
+        .mag-stage {
+            position: relative; height: 44vh; min-height: 280px; overflow: hidden;
+            background: #1f2331; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--border-radius-sm);
+            scroll-margin-top: calc(var(--nav-height) + 60px);
+        }
+        .mag-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+        .mag-stage-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+        .mag-avviso { padding: 10px 14px; border-radius: var(--border-radius-sm); background: rgba(243,156,18,0.14); color: var(--warning); font-size: 13.5px; }
+        .mag-lavoro { flex: 0 1 42%; }
+        .mag-lavoro option { background: #1a1d29; color: #fff; }
+        .mag-riga { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; }
+        .mag-luoghi { margin: 0; }
+        .mag-luoghi small { opacity: 0.7; }
+        .mag-item.sel { border-color: var(--accent-aqua); border-left-color: var(--accent-aqua); }
         /* ==================== FINE CATALEYA v3 ==================== */
 
     </style>
@@ -1577,6 +1593,7 @@
         <button data-sub="maintenance" onclick="switchDrawerPage('maintenance')">🔧 Lavori</button>
         <button data-sub="interventi" onclick="switchDrawerPage('interventi')">📜 Interventi</button>
         <button data-sub="calendar" onclick="switchDrawerPage('calendar')">📅 Calendario</button>
+        <button data-sub="magazzino" onclick="switchDrawerPage('magazzino')">📦 Magazzino</button>
     </div>
 
     <!-- ==================== TAB BAR (stile MyBoatPlan) ==================== -->
@@ -1717,6 +1734,11 @@
                     </div>
                 </section>
 
+                <!-- Magazzino -->
+                <button class="dash-qa-btn secondary" onclick="switchDrawerPage('magazzino')">
+                    <span class="dash-qa-icon">📦</span>Cerca in magazzino
+                </button>
+
                 <!-- Cambusa da rifornire -->
                 <div class="dash-section-head">
                     <span class="dash-section-title">🍞 Cambusa da rifornire</span>
@@ -1774,7 +1796,7 @@
 
                 <!-- Versione app (per verificare di vedere l'ultima versione) -->
                 <div style="text-align: center; padding: 16px 0; opacity: 0.4; font-size: 11px; font-family: monospace;">
-                    app v2026.11.11-2030
+                    app v3-2026.12.22
                 </div>
 
                 <!-- Script di aggiornamento data e saluto hero -->
@@ -2648,6 +2670,35 @@
                     <button class="v3-btn" onclick="copiaListaSpesa()">📋 Copia lista</button>
                     <button class="v3-btn ghost" onclick="condividiListaSpesa()">📤 Condividi</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAGAZZINO (logica in magazzino.js, modello in magazzino-3d.js) ==================== -->
+    <div id="page-magazzino" class="page">
+        <div class="v3-page">
+            <div class="dash-wrap">
+                <section class="dash-hero">
+                    <h1 class="dash-hero-greet bebas">📦 Magazzino</h1>
+                    <div class="dash-hero-stats">
+                        <div class="dash-stat"><div class="dash-stat-label">Oggetti</div><div class="dash-stat-value space-grotesk" id="mag-count">—</div><div class="dash-stat-sub" id="mag-agg">—</div></div>
+                        <div class="dash-stat aqua"><div class="dash-stat-label">Da verificare</div><div class="dash-stat-value space-grotesk" id="mag-verifica">—</div><div class="dash-stat-sub">stato o etichetta</div></div>
+                    </div>
+                </section>
+                <div class="mag-avviso" id="mag-avviso" role="status" style="display:none;"></div>
+                <div class="v3-toolbar" style="margin-bottom:0;">
+                    <input type="search" class="v3-search" id="mag-search" autocomplete="off" aria-label="Cerca in magazzino" placeholder="Cosa cerchi? Es. spray bianco">
+                    <select class="v3-search mag-lavoro" id="mag-lavoro" aria-label="Filtra per lavoro"><option value="">Tutti i lavori</option></select>
+                </div>
+                <div class="mag-riga"><span class="v3-item-meta" id="mag-stato" aria-live="polite"></span><button class="v3-btn ghost small" id="mag-azzera" style="display:none;">Azzera</button></div>
+                <div class="mag-stage" id="mag-stage"><div class="mag-stage-msg" id="mag-stage-msg">Carico il modello 3D…</div></div>
+                <div class="v3-actions" style="margin-top:0;">
+                    <button class="v3-btn ghost small" id="mag-ante" aria-pressed="false">Apri le ante</button>
+                    <button class="v3-btn ghost small" id="mag-ripiani" aria-pressed="false">Mostra ripiani da fare</button>
+                </div>
+                <div class="seg mag-luoghi" id="mag-luoghi"></div>
+                <section id="mag-list"></section>
+                <p class="tiny text-tertiary">L'elenco si modifica su Notion: qui si consulta soltanto.</p>
             </div>
         </div>
     </div>
@@ -3843,6 +3894,7 @@
                 const data1 = await _singleFetch(url, '1°');
                 _applicaDati(data1);
                 _salvaCache(data1);
+                if (window.Magazzino) Magazzino.aggiorna(!!opts.manual);
                 const sig1 = _signatureOf(data1);
 
                 // SECONDO FETCH dopo 2.5 secondi — bypassa cache server Google (~60s)
@@ -4419,6 +4471,8 @@ renderTripsList();
             document.body.classList.toggle('has-subtabs', isManut);
             if (isManut && page !== 'scadenze') _lastManutPage = page;
             document.querySelectorAll('#subtabs-manut button').forEach(b => b.classList.toggle('active', b.dataset.sub === page));
+            const subAttiva = isManut && document.querySelector('#subtabs-manut button.active');
+            if (subAttiva) subAttiva.scrollIntoView({ block: 'nearest', inline: 'center' });
             _renderPaginaV3(page);
             window.scrollTo(0, 0);
             // Anima le progress bar
@@ -4838,7 +4892,7 @@ renderTripsList();
         // ═════════════════════════════════════════════════════════════════
         const PAGE_TAB = {
             dashboard: 'home', trips: 'nav',
-            engine: 'manut', maintenance: 'manut', interventi: 'manut', calendar: 'manut', scadenze: 'manut',
+            engine: 'manut', maintenance: 'manut', interventi: 'manut', calendar: 'manut', scadenze: 'manut', magazzino: 'manut',
             cambusa: 'cambusa', docs: 'docs', altro: ''
         };
         let _lastManutPage = 'engine';
@@ -5579,6 +5633,7 @@ renderTripsList();
             if (page === 'altro') _renderAltroSync();
             if (page === 'calendar') renderCalendario();
             if (page === 'trips') _mostraGps();
+            if (window.Magazzino) { if (page === 'magazzino') Magazzino.apri(); else Magazzino.chiudi(); }
         }
 
         function initV3() {
@@ -5601,6 +5656,8 @@ renderTripsList();
         }
 
 </script>
+
+    <script src="magazzino.js"></script>
 
     <!-- ==================== MODALE NUOVA USCITA ==================== -->
     <div class="uscita-overlay" id="uscita-overlay" onclick="if(event.target===this)closeNuovaUscita()">
