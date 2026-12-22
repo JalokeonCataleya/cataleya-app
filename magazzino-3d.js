@@ -42,6 +42,7 @@
             }
             return m;
         }
+        const etichette = [];
         function etichetta(parent, testo, x, y, z, altezza) {
             const font = '600 60px system-ui,sans-serif';
             const c = document.createElement('canvas');
@@ -63,6 +64,7 @@
             s.scale.set(altezza * c.width / c.height, altezza, 1);
             s.renderOrder = 10;
             parent.add(s);
+            etichette.push(s);
         }
 
         const stanza = new T.Group();
@@ -150,11 +152,13 @@
             stanza.add(r);
         });
         box(stanza, 2, 125, 26, opaco(0xE0CFA8), 277, 0, 98, false);
+        // Armadietto alto: appena entri, nell'angolo a destra (posizione data da Stefano, misure ancora a occhio)
+        const ARM = { x: 3, z: W - 40, w: 50, h: 150, d: 40 };
         const arancio = opaco(0xf26a1b);
         box(stanza, 8, 26, 8, arancio, L - 50, 100, W - 12, false);
         box(stanza, 8, 26, 8, arancio, L - 60, 100, W - 12, false);
-        box(stanza, 50, 150, 40, new T.MeshLambertMaterial({ color: 0xC9A36B, transparent: true, opacity: 0.35, depthWrite: false }), 130, 0, 130, true);
-        etichetta(stanza, 'Armadietto alto', 155, 160, 150, 14);
+        box(stanza, ARM.w, ARM.h, ARM.d, new T.MeshLambertMaterial({ color: 0xC9A36B, transparent: true, opacity: 0.35, depthWrite: false }), ARM.x, 0, ARM.z, true);
+        etichetta(stanza, 'Armadietto alto', ARM.x + ARM.w / 2, ARM.h + 10, ARM.z + ARM.d / 2, 14);
 
         // Zone che si illuminano (e che si possono toccare)
         const zone = {}, toccabili = [], luci = [];
@@ -180,7 +184,7 @@
         zona('traMobECasse', stanza, L - 25, 0, 103, 25, 111, 26);
         zona('dietroMob', stanza, 274, 0, 98, 6, 178, 36);
         zona('appeso', stanza, L - 62, 98, W - 14, 24, 30, 12);
-        zona('armadietto', stanza, 130, 0, 130, 50, 150, 40);
+        zona('armadietto', stanza, ARM.x, 0, ARM.z, ARM.w, ARM.h, ARM.d);
         scene.updateMatrixWorld(true);
 
         // Inquadrature: si spostano in modo graduale
@@ -205,7 +209,8 @@
             c.multiplyScalar(1 / punti.length);
             const raggio = Math.max.apply(null, punti.map(p => p.distanceTo(c)));
             const f = (1 + raggio / 250) * Math.max(1, 1.1 / camera.aspect);
-            vai(c, new T.Vector3(c.x - 240 * f, c.y + 140 * f, c.z + 130 * f));
+            // il mobiletto si guarda da sinistra, altrimenti l'armadietto all'ingresso gli finisce davanti
+            vai(c, new T.Vector3(c.x - 240 * f, c.y + 140 * f, c.z + (c.z < 110 ? -40 : 130) * f));
         }
 
         // Tocco su una zona (un trascinamento non conta come tocco)
@@ -236,6 +241,7 @@
         window.addEventListener('resize', ridimensiona);
 
         let attivo = false;
+        const posEtichetta = new T.Vector3();
         function ciclo() {
             if (!attivo) return;
             requestAnimationFrame(ciclo);
@@ -251,6 +257,8 @@
             const op = fermo ? 0.4 : 0.3 + 0.2 * Math.sin(performance.now() / 300);
             luci.forEach(m => { m.opacity = op; });
             controls.update();
+            // un'etichetta troppo vicina all'occhio coprirebbe il modello
+            etichette.forEach(s => { s.visible = s.getWorldPosition(posEtichetta).distanceTo(camera.position) > 200; });
             renderer.render(scene, camera);
         }
 
