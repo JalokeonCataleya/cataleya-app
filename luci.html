@@ -301,7 +301,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  slab(-6.08,-3.97,lo,dr,0,.7,wood);slab(-6.08,-3.97,dr,di,0,.34,wood);slab(-6.05,-3.99,x=>dr(x)+.02,x=>di(x)-.02,.34,.46,cush);box(-4.15,-1.14,.53,.27,.64,.14,pil,.06);
  slab(-6.08,-4.87,x=>di(x)+.01,.12,0,.62,wood,0,wood2);slab(-4.85,-4.45,x=>di(x)+.01,.12,0,.34,wood);box(-4.65,-.245,.4,.39,.68,.13,cush,.05);
  box(-5.7,-.185,.63,.2,.3,.03,dark,.01);box(-5.7,-.185,.7,.04,.06,.14,dark,.01);box(-5.7,-.185,.97,.05,.74,.44,dark,.015);slab(-5.674,-5.672,-.525,.155,.77,1.17,hex('#27424f'));
- for(const s of[1,-1]){S=s;slab(-3.94,-3.37,.95,hi,0,TOP-.02,wood,0,wood2);for(const x of[-3.69,-3.62])box(x,.93,.6,.03,.03,.12,steel,.01);slab(-3.94,-3.45,x=>.95-.55*Math.sqrt(Math.max(0,1-((x+3.94)/.52)**2))*.98,.95,0,.8,cream,0,wood)}
+ for(const s of[1,-1]){S=s;slab(-3.94,-3.37,.95,hi,0,TOP-.02,wood,0,wood2);for(const x of[-3.69,-3.62])box(x,.93,.6,.03,.03,.12,steel,.01)}
  S=1;bulk(-3.95,-1.9,1.9,[[-.7,.13]],7,7,wood);
  S=1;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setAttribute('meta',new THREE.Float32BufferAttribute(M,2));return g}
