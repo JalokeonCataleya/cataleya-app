@@ -137,7 +137,7 @@ const LIGHTS=[
  {id:'d3',z:'camb',sp:4,n:'Faretto sopra il lavello',a:.52,t:'spot',c:WARM,p:[-.54,.68,1.65],k:MR},
  {id:'dc',z:'din',sp:4,n:'Plafoniera del carteggio',a:.27,t:'dome',c:COOL,p:[-.55,-.77,1.5]},
  {id:'sp',z:'din',sp:4,n:'Striscia di sinistra',a:1.64,t:'strip',c:WARM,p:[-.28,1.27,.97],q:[1.66,1.27,.97]},
- {id:'ss',z:'din',sp:4,n:'Striscia di dritta',a:1.64,t:'strip',c:WARM,p:[-.28,-1.16,1],q:[1.66,-1.16,1]},
+ {id:'ss',z:'din',sp:4,n:'Striscia di dritta',a:1.64,t:'strip',c:WARM,p:[-.28,-1.16,.97],q:[1.66,-1.16,.97]},
  {id:'sf',z:'din',sp:4,n:'Striscia in basso (foot)',a:1.64,t:'strip',c:WARM,p:[-.28,-.55,.1],q:[1.66,-.55,.1]},
  {id:'b1',z:'din',sp:4,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[1.08,.33,1.6]},
  {id:'b2',z:'din',sp:4,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[1.04,-.72,1.6]},
@@ -255,7 +255,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  slab(2.29,2.56,.2,.6,0,.72,white,0,wood);cyl(2.42,.4,.725,.12,.03,steel);
  SP=3;slab(1.75,2.3,lo,-.62,0,TOP-.02,wood,0,wood2);for(const x of[1.99,2.06])box(x,-.6,.6,.03,.03,.12,steel,.01);slab(2.33,2.56,lo,-.54,0,.85,cream,0,wood);
  bulk(1.72,-1.7,1.7,[[-.57,-.04]],4,3,wood);
- // C dinette: divano a U a sinistra, divano e cuccetta a dritta
+ // C dinette: divano a U a sinistra, divano e mobile in legno a dritta
  room(4,-1.66,1.72,lo,hi,teak,1,cream);room(4,-2.43,-1.66,.42,.83,teak,1,cream);
  slab(-.31,1.69,1.23,hi,0,.82,wood);for(const x of[.34,1.01])slab(x-.008,x+.008,1.23,x=>I(x)-.01,.82,.826,wood2);
  slab(-.31,.16,.18,1.2,0,.34,wood,0,wood);slab(1.2,1.69,-.03,1.2,0,.34,wood,0,wood);slab(.16,1.2,.8,1.2,0,.34,wood);
@@ -263,7 +263,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  for(const[x,l]of[[-.075,.46],[.68,1.02],[1.445,.47]])box(x,1.18,.65,l,.11,.36,cush,.04);
  box(.68,.36,.68,.96,.76,.05,wood,.02);box(.68,.36,.33,.12,.4,.66,wood2,.02);cyl(.6,.38,.75,.09,.08,white,.12);
  slab(-.31,1.69,-1,-.58,0,.34,wood);for(let i=0;i<3;i++){box(.02+i*.67,-.79,.4,.65,.42,.14,cush,.05);box(.02+i*.67,-1.05,.68,.65,.11,.42,cush,.04)}
- slab(-.31,1.69,lo,-1.11,0,.72,mat,0,wood);box(-.12,-1.46,.78,.27,.58,.12,pil,.05);slab(.5,1.6,x=>-I(x)+.1,-1.16,.72,.77,cush);
+ slab(-.31,1.69,lo,-1.11,0,.82,wood);for(const x of[.34,1.01])slab(x-.008,x+.008,x=>-I(x)+.01,-1.11,.82,.826,wood2);
  // paratia fra dinette e zona cambusa/carteggio
  bulk(-.34,-1.95,1.95,[[-.57,.17]],4,4,wood);
  // cambusa a sinistra: frigo, cucina, lavello doppio contro la paratia
