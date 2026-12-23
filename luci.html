@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <!-- Cataleya, sezione Luci: modello 3D con luci SIMULATE, non comanda niente a bordo.
-     Aperta da cataleya-app.html dentro un riquadro. Luci e scene: LIGHTS e SCENES. Pianta: build() e ZONES, in metri. -->
+     Aperta da cataleya-app.html dentro un riquadro. Luci e scene: LIGHTS e SCENES. Pianta: build() e ZONES, in metri.
+     Interni ricavati dalla pianta Finot del Grand Soleil 41: scala da 12,37 x 3,86 m, altezze e punti luce a occhio. -->
 <title>Luci di Cataleya in 3D</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
@@ -58,8 +59,6 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 summary::after{content:"+";margin-left:auto;font-size:20px}
 details[open] summary::after{content:"\2212"}
 details p{margin:0 0 10px;font-size:15px;color:var(--dim)}
-#flips{display:grid;gap:8px;margin-bottom:8px}
-#flips button{text-align:left;padding:8px 12px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#0e2426;border-radius:8px;padding:4px 6px 4px 14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #toast button{min-height:44px;border:0;background:none;font-weight:600;text-decoration:underline;padding:0 10px}
 @media(max-width:820px){
@@ -77,7 +76,7 @@ details p{margin:0 0 10px;font-size:15px;color:var(--dim)}
 <body>
 <div id="app">
  <div id="view">
-  <header><h1>Luci di Cataleya</h1><p>Luci simulate, pianta a occhio.</p></header>
+  <header><h1>Luci di Cataleya</h1><p>Luci simulate, posizioni provvisorie.</p></header>
   <div id="tags"></div>
   <div id="hud" hidden></div>
   <button id="all" hidden>Tutta la barca</button>
@@ -89,10 +88,9 @@ details p{margin:0 0 10px;font-size:15px;color:var(--dim)}
   <div id="scenes"></div>
   <button id="save" class="plain">Salva le luci di adesso come "La mia scena"</button>
   <div id="zones"></div>
-  <details id="fix"><summary>Correggi la pianta</summary>
-   <p>I lati sono quelli confermati da te il 22 dicembre. Misure, arredi e punti esatti delle lampade restano a occhio. Se un lato è sbagliato, scambialo qui, poi copia le correzioni e incollale in chat.</p>
-   <div id="flips"></div>
-   <button id="copy" class="plain" style="width:100%">Copia le correzioni</button>
+  <details><summary>Quanto è precisa la pianta</summary>
+   <p>Disposizione e proporzioni vengono dalla pianta degli interni del Grand Soleil 41 di Finot, che hai confermato uguale a Cataleya. La scala è ricavata da lunghezza 12,37 m e larghezza 3,86 m: il disegno non ha quote, quindi aspettati qualche centimetro di differenza.</p>
+   <p>Le altezze dei mobili e i punti esatti delle lampade sono ancora a occhio.</p>
   </details>
   <details><summary>Come si usa</summary>
    <p>Tocca una lampada nel modello per accenderla o spegnerla. Tieni il dito sulla lampada e scorri in su o in giù per dimmerarla.</p>
@@ -115,46 +113,46 @@ const it=(n,d=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFract
 
 /* ---------- dati ----------
    x: metri lungo la barca (prua positiva), y: lato sinistro positivo, z: altezza dal pagliolo.
-   sp: ambiente chiuso che la luce illumina. band: fascia che si puo' specchiare. */
+   sp: ambiente chiuso che la luce illumina. */
 const ZONES=[
- {id:'prua',n:'Cabina di prua',c:[4.4,0],r:1.7},
- {id:'bagnop',n:'Bagno di prua',c:[2.5,.95],r:1.2,band:'B'},
- {id:'anti',n:'Antibagno',c:[2.5,-.6],r:1.2,band:'B'},
- {id:'din',n:'Dinette',c:[.7,.1],r:2},
- {id:'camb',n:'Cambusa',c:[-.8,-1.05],r:1.4,band:'C'},
- {id:'corr',n:'Corridoio',c:[-2.4,1.3],r:1.4,band:'D'},
- {id:'mot',n:'Vano motore',c:[-2.4,.15],r:1.3,band:'D'},
- {id:'arm',n:'Cabina armatore',c:[-4.5,0],r:1.8},
- {id:'bagnoa',n:'Bagno armatore',c:[-2.4,-1.15],r:1.2,band:'D'}];
+ {id:'prua',n:'Cabina di prua',c:[3.6,0],r:1.5},
+ {id:'bagnop',n:'Bagno di prua',c:[2.15,.8],r:1.05},
+ {id:'anti',n:'Antibagno',c:[2.15,-.6],r:1.1},
+ {id:'din',n:'Dinette',c:[.6,0],r:1.95},
+ {id:'camb',n:'Cambusa',c:[-1.2,1.05],r:1.35},
+ {id:'corr',n:'Corridoio',c:[-2.45,-1.05],r:1.35},
+ {id:'mot',n:'Vano motore',c:[-2.5,0],r:1.2},
+ {id:'arm',n:'Cabina armatore',c:[-4.75,0],r:1.8},
+ {id:'bagnoa',n:'Bagno armatore',c:[-2.88,1.1],r:1.05}];
 const WARM=[1,.72,.42],INC=[1,.6,.28],COOL=[.86,.92,1],BLUE=[.1,.28,1],MR='MR16: dimmer da provare';
 // t: spot (faretto), dome (plafoniera), strip, bulb, lamp (abat-jour), blue
 const LIGHTS=[
- {id:'pr1',z:'prua',sp:1,n:'Plafoniera a sinistra',a:.4,e:1,t:'dome',c:COOL,p:[4,.55,1.6],k:MR},
- {id:'pr2',z:'prua',sp:1,n:'Plafoniera a dritta',a:.4,e:1,t:'dome',c:COOL,p:[4,-.55,1.6],k:MR},
- {id:'bp',z:'bagnop',sp:2,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[2.25,1.4,1],q:[2.75,1.4,1],band:'B'},
- {id:'an',z:'anti',sp:3,n:'Plafoniera',a:1.4,t:'dome',c:INC,p:[2.5,-.45,1.55],band:'B',k:'Lampadina a incandescenza'},
- {id:'d1',z:'din',sp:4,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[1.4,0,1.65],k:MR},
- {id:'d2',z:'din',sp:4,n:'Faretto sul tavolo',a:.52,t:'spot',c:WARM,p:[.5,.2,1.65],band:'C',k:MR},
- {id:'d3',z:'din',sp:4,n:'Faretto sopra la cucina',a:.52,t:'spot',c:WARM,p:[-.75,-.65,1.65],band:'C',k:MR},
- {id:'dc',z:'din',sp:4,n:'Plafoniera del carteggio',a:.27,t:'dome',c:COOL,p:[-.5,1.05,1.5],band:'C'},
- {id:'sp',z:'din',sp:4,n:'Striscia di sinistra',a:1.64,t:'strip',c:WARM,p:[-.1,1.62,.97],q:[1.87,1.5,.97]},
- {id:'ss',z:'din',sp:4,n:'Striscia di dritta',a:1.64,t:'strip',c:WARM,p:[-.1,-1.62,.97],q:[1.87,-1.5,.97]},
- {id:'sf',z:'din',sp:4,n:'Striscia in basso (foot)',a:1.64,t:'strip',c:WARM,p:[-.05,1.02,.1],q:[1.87,.95,.1],band:'C'},
- {id:'b1',z:'din',sp:4,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[1.75,.7,.25]},
- {id:'b2',z:'din',sp:4,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[1.75,-.7,.25]},
- {id:'b3',z:'din',sp:4,n:'LED blu 3',a:.025,e:1,t:'blue',c:BLUE,p:[-1.42,.5,.25],band:'C'},
- {id:'b4',z:'din',sp:4,n:'LED blu 4',a:.025,e:1,t:'blue',c:BLUE,p:[-1.42,-.5,.25],band:'C'},
- {id:'ca',z:'camb',sp:4,n:'Striscia 1,36 m',a:1.13,t:'strip',c:WARM,p:[-1.46,-1.68,1.02],q:[-.1,-1.7,1.02],band:'C',k:'La candidata per la prima luce vera'},
- {id:'c1',z:'corr',sp:5,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-1.9,1.3,1.6],band:'D',k:MR},
- {id:'c2',z:'corr',sp:5,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-2.9,1.3,1.6],band:'D',k:MR},
- {id:'mo',z:'mot',sp:6,n:'Luce di servizio',a:1.4,t:'bulb',c:INC,p:[-1.75,.15,1.05],band:'D',k:'Lampadina a incandescenza'},
- {id:'a1',z:'arm',sp:7,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-3.9,.35,1.65],band:'E',k:MR},
- {id:'a2',z:'arm',sp:7,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-4.9,.35,1.65],band:'E',k:MR},
- {id:'l1',z:'arm',sp:7,n:'Abat-jour esterna',a:1.6,t:'lamp',c:INC,p:[-5.42,-1.05,.95],band:'E',k:'Lampadina a incandescenza'},
- {id:'l2',z:'arm',sp:7,n:'Abat-jour interna',a:1.6,t:'lamp',c:INC,p:[-5.42,.02,.95],band:'E',k:'Lampadina a incandescenza'},
- {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,.4,.25]},
- {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,-.4,.25]},
- {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-2.65,-1.66,1],q:[-2.15,-1.67,1],band:'D'}];
+ {id:'pr1',z:'prua',sp:1,n:'Plafoniera a sinistra',a:.4,e:1,t:'dome',c:COOL,p:[3.3,.55,1.6],k:MR},
+ {id:'pr2',z:'prua',sp:1,n:'Plafoniera a dritta',a:.4,e:1,t:'dome',c:COOL,p:[3.3,-.55,1.6],k:MR},
+ {id:'bp',z:'bagnop',sp:2,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[1.88,1.12,1],q:[2.38,1.02,1]},
+ {id:'an',z:'anti',sp:3,n:'Plafoniera',a:1.4,t:'dome',c:INC,p:[2.15,-.25,1.55],k:'Lampadina a incandescenza'},
+ {id:'d1',z:'din',sp:4,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[1.35,-.3,1.65],k:MR},
+ {id:'d2',z:'din',sp:4,n:'Faretto sul tavolo',a:.52,t:'spot',c:WARM,p:[.68,.35,1.65],k:MR},
+ {id:'d3',z:'din',sp:4,n:'Faretto sopra la cucina',a:.52,t:'spot',c:WARM,p:[-1,.45,1.65],k:MR},
+ {id:'dc',z:'din',sp:4,n:'Plafoniera del carteggio',a:.27,t:'dome',c:COOL,p:[-.75,-1.05,1.5]},
+ {id:'sp',z:'din',sp:4,n:'Striscia di sinistra',a:1.64,t:'strip',c:WARM,p:[-.28,1.27,.97],q:[1.66,1.27,.97]},
+ {id:'ss',z:'din',sp:4,n:'Striscia di dritta',a:1.64,t:'strip',c:WARM,p:[-.28,-1.16,1],q:[1.66,-1.16,1]},
+ {id:'sf',z:'din',sp:4,n:'Striscia in basso (foot)',a:1.64,t:'strip',c:WARM,p:[-.28,-.55,.1],q:[1.66,-.55,.1]},
+ {id:'b1',z:'din',sp:4,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[1.67,-.1,.25]},
+ {id:'b2',z:'din',sp:4,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[1.67,-.52,.25]},
+ {id:'b3',z:'din',sp:4,n:'LED blu 3',a:.025,e:1,t:'blue',c:BLUE,p:[-1.62,.36,.25]},
+ {id:'b4',z:'din',sp:4,n:'LED blu 4',a:.025,e:1,t:'blue',c:BLUE,p:[-1.62,-.36,.25]},
+ {id:'ca',z:'camb',sp:4,n:'Striscia 1,36 m',a:1.13,t:'strip',c:WARM,p:[-1.64,1.62,1.02],q:[-.37,1.62,1.02],k:'La candidata per la prima luce vera'},
+ {id:'c1',z:'corr',sp:5,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-2,-.72,1.6],k:MR},
+ {id:'c2',z:'corr',sp:5,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-3,-.72,1.6],k:MR},
+ {id:'mo',z:'mot',sp:6,n:'Luce di servizio',a:1.4,t:'bulb',c:INC,p:[-1.85,0,1.05],k:'Lampadina a incandescenza'},
+ {id:'a1',z:'arm',sp:7,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-3.7,-.05,1.65],k:MR},
+ {id:'a2',z:'arm',sp:7,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-4.65,-.1,1.65],k:MR},
+ {id:'l1',z:'arm',sp:7,n:'Abat-jour esterna',a:1.6,t:'lamp',c:INC,p:[-4.06,1.45,.95],k:'Lampadina a incandescenza'},
+ {id:'l2',z:'arm',sp:7,n:'Abat-jour interna',a:1.6,t:'lamp',c:INC,p:[-4.06,.42,.95],k:'Lampadina a incandescenza'},
+ {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,.36,.25]},
+ {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,-.36,.25]},
+ {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.15,1.38,1],q:[-2.62,1.4,1]}];
 const SCENES=[
  ['off','Spegni tutto',{}],
  ['porto','In porto',{sp:1,ss:1,sf:1}],
@@ -164,17 +162,11 @@ const SCENES=[
  ['leggo','Leggo a letto',{l2:.6}],
  ['ospiti','Ospiti',{sp:.6,ss:.6,b1:1,b2:1,pr1:.5,c1:.4}],
  ['tutte','Tutte accese',Object.fromEntries(LIGHTS.map(l=>[l.id,1]))]];
-const FLIPS=[
- ['B','Bagno di prua','bagno','antibagno'],
- ['C','Cambusa e carteggio','carteggio','cambusa'],
- ['D','Corridoio e bagno armatore','corridoio','bagno'],
- ['E','Letto armatore','divano','letto']];
-
 /* ---------- stato ---------- */
-const KEY='cataleya-luci-v1'; let st={lv:{sp:.8,ss:.8,ca:.6,l2:.5},mem:{},flip:{C:true,D:true,E:true},mine:null}, sel=null, undo=null;
+const KEY='cataleya-luci-v1'; let st={lv:{sp:.8,ss:.8,ca:.6,l2:.5},mem:{},mine:null}, sel=null, undo=null;
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
-const lv=id=>st.lv[id]||0, sgn=b=>b&&st.flip[b]?-1:1;
+const lv=id=>st.lv[id]||0;
 const setL=(id,v)=>{v=Math.max(0,Math.min(1,v));if(v<.02)v=0;st.lv[id]=v;if(v)st.mem[id]=v;paint()};
 const toggle=id=>setL(id,lv(id)?0:st.mem[id]||1);
 function apply(name,set){undo={...st.lv};st.lv={...set};for(const k in set)if(set[k])st.mem[k]=set[k];paint();toast(name,true)}
@@ -192,12 +184,6 @@ $('zones').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
  if(d.l)toggle(d.l);
  if(d.all){const L=LIGHTS.filter(l=>l.z==d.all),on=L.some(l=>lv(l.id));L.forEach(l=>{st.lv[l.id]=on?0:l.t=='blue'?0:st.mem[l.id]||1});paint()}};
 $('zones').oninput=e=>setL(e.target.id.slice(2),e.target.value/100);
-const side=s=>s>0?'a sinistra':'a dritta';
-function flips(){$('flips').innerHTML=FLIPS.map(f=>`<button class="plain" data-f="${f[0]}">${f[1]}<br><small style="color:var(--dim)">ora: ${f[2]} ${side(sgn(f[0]))}, ${f[3]} ${side(-sgn(f[0]))}. Tocca per scambiare</small></button>`).join('')}
-flips();
-$('flips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.flip[b.dataset.f]=!st.flip[b.dataset.f];flips();rebuild();paint()};
-$('copy').onclick=()=>{const s='Pianta di Cataleya: '+FLIPS.map(f=>`${f[2]} ${side(sgn(f[0]))}, ${f[3]} ${side(-sgn(f[0]))}`).join('; ')+'.';
- const no=()=>toast('Copia non riuscita: scrivimi i lati in chat');try{navigator.clipboard.writeText(s).then(()=>toast('Correzioni copiate'),no)}catch{no()}};
 $('all').onclick=()=>select(null);
 function select(id){sel=id;for(const z of ZONES){const s=$('z-'+z.id),o=z.id==id;s.children[1].hidden=!o;s.querySelector('[data-z]').setAttribute('aria-expanded',o)}
  $('all').hidden=!id;if(id)$('z-'+id).scrollIntoView({block:innerWidth>820?'nearest':'start',behavior:calm?'auto':'smooth'});fly(id);paint()}
@@ -213,9 +199,14 @@ function paint(){let A=0,N=0;
  keep();wake()}
 
 /* ---------- 3D ---------- */
-let R,scene,cam,ctl,U,boat,fly=()=>{},wake=()=>{},rebuild=()=>{};
+let R,scene,cam,ctl,U,boat,fly=()=>{},wake=()=>{};
 const LO=12.37/2,TOP=1.05;
-const H=x=>{const t=(x+LO)/12.37;if(t<.45){const s=t/.45;return 1.22+.71*(1-(1-s)*(1-s))}return 1.93*Math.max(0,1-((t-.45)/.55)**2.2)};
+// mezza larghezza dello scafo letta sulla pianta, stazioni [x, metri]
+const HT=[[-6.185,1.2],[-5.03,1.51],[-3.94,1.75],[-3.34,1.85],[-2.41,1.91],[-1.66,1.93],[-.34,1.87],[.34,1.8],[1,1.7],[1.72,1.54],[2.59,1.28],[4.59,.62],[6.185,0]];
+// curva morbida fra punti [x,y]
+const curve=T=>{const m=T.map((p,i)=>{const a=T[Math.max(0,i-1)],b=T[Math.min(T.length-1,i+1)];return(b[1]-a[1])/(b[0]-a[0])});
+ return x=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const[a,p]=T[i],[b,q]=T[i+1],h=b-a,t=Math.max(0,Math.min(1,(x-a)/h)),u=1-t;return p*(1+2*t)*u*u+q*t*t*(3-2*t)+h*t*u*(m[i]*u-m[i+1]*t)}};
+const H=curve(HT);
 const I=x=>Math.max(.02,H(x)-.1);
 const P=[],Nn=[],Cc=[],M=[];let S=1,SP=0;
 const hex=h=>{const c=new THREE.Color(h);return[c.r**2.2,c.g**2.2,c.b**2.2]};
@@ -245,39 +236,65 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  S=1;SP=0;const ns=60,nk=8,pt=(i,k,s)=>{const x=-LO+12.37*i/ns,u=k/nk,z=TOP+.02-u*1.27;return[x-(i==ns?u*.4:0),s*H(x)*(1-.02*u),z]};
  for(const s of[-1,1])for(let i=0;i<ns;i++)for(let k=0;k<nk;k++){const a=pt(i,k,s),b=pt(i+1,k,s),c=pt(i+1,k+1,s),d=pt(i,k+1,s),dx=b[0]-a[0]||.01,dy=(b[1]-a[1])*s,l=Math.hypot(dx,dy);quad(a,b,c,d,[-dy/l,s*dx/l,-.15],white,2)}
  slab(-LO,-LO+.001,x=>-H(x),H,-.2,TOP+.02,white);
- slab(5.5,LO-.02,x=>-H(x),H,TOP-.03,TOP+.02,white);slab(-LO,-5.6,x=>-H(x),H,TOP-.03,TOP+.02,white);
- slab(-LO,LO-.05,x=>Math.max(0,H(x)-.13),H,TOP-.04,TOP+.03,teak);slab(-LO,LO-.05,x=>-H(x),x=>Math.min(0,.13-H(x)),TOP-.04,TOP+.03,teak);
- SP=1;slab(5.48,5.5,lo,hi,0,TOP,wood);SP=7;slab(-5.6,-5.58,lo,hi,0,TOP,wood);
- // A cabina di prua
- room(1,3.1,5.5,lo,hi,teak,1,cream);
- slab(3.95,5.48,lo,hi,0,.5,mat,0,wood);slab(3.35,3.95,.38,hi,0,.5,mat,0,wood);slab(3.35,3.95,lo,-.38,0,.5,mat,0,wood);
- for(const s of[-1,1]){box(3.62,s*.8,.57,.38,.55,.14,pil,.06)} box(4.75,0,.52,.75,1.1,.07,cush,.03);
- // B bagno di prua, antibagno
- S=sgn('B');room(2,1.9,3.1,.35,hi,white,3,white);room(3,1.9,3.1,lo,.35,teak,1,cream);
- bulk(3.1,-1.35,.35,[[-.4,.25]],3,1,wood);bulk(3.1,.35,1.36,[],2,1,wood);
- wallX(.35,1.9,3.1,[[2.2,2.8]],3,2,wood);
- SP=3;slab(2,3,lo,ln(.5),0,TOP-.02,wood,0,wood2);for(const x of[2.42,2.58])box(x,-.96,.6,.03,.03,.12,steel,.01);
- SP=2;wc(2.85,.85,white);slab(1.95,2.6,in_(.4),hi,0,.7,white,0,wood);cyl(2.27,1.42,.715,.14,.03,steel);
- bulk(1.9,-1.72,.35,[[-.4,.25]],4,3,wood);bulk(1.9,.35,1.72,[],4,2,wood);
- // C dinette, cambusa, carteggio
- S=sgn('C');room(4,-1.5,1.9,lo,hi,teak,1,cream);
- for(const s of[1,-1]){S=s;slab(-.05,1.87,in_(.68),hi,0,.36,wood,0,wood);for(let i=0;i<3;i++){const x=.27+i*.64,w=I(x);box(x,w-.44,.42,.62,.5,.14,cush,.05);box(x,w-.12,.68,.62,.16,.46,cush,.05)}}
- S=sgn('C');box(.75,.2,.7,1.15,.72,.05,wood,.02);box(.4,.2,.34,.08,.3,.68,wood2,.02);box(1.1,.2,.34,.08,.3,.68,wood2,.02);cyl(.65,.2,.77,.09,.08,white,.12);
- slab(-1.46,-.1,lo,ln(.62),0,.86,cream,0,wood);box(-1.15,-1.42,.87,.42,.4,.03,dark,.012);for(const[a,b]of[[-1.25,-1.5],[-1.05,-1.5],[-1.25,-1.33],[-1.05,-1.33]])cyl(a,b,.89,.065,.02,steel);
- box(-.45,-1.42,.868,.46,.36,.02,steel,.008);box(-.45,-1.42,.872,.38,.28,.02,grey,.008);cyl(-.45,-1.63,.97,.015,.2,steel);
- slab(-.85,-.1,in_(.62),hi,0,.74,wood,0,wood2);box(-.47,1.35,.755,.5,.36,.015,pil,.005);box(-.47,.72,.24,.42,.36,.46,cush,.05);
- for(let i=0;i<3;i++)box(-1.38+i*.2,0,.42-i*.14,.2,.55,.84-i*.28,i%2?teak:wood,.015);
- // D corridoio, motore, bagno armatore
- S=sgn('D');room(5,-3.3,-1.5,.9,hi,teak,1,cream);room(6,-3.3,-1.5,-.6,.9,grey,0,grey);room(8,-3.3,-1.5,lo,-.6,white,3,white);
- bulk(-1.5,-1.84,-.6,[],8,4,wood);bulk(-1.5,-.6,.9,[],6,4,wood);bulk(-1.5,.9,1.84,[[1.02,1.62]],5,4,wood);
- bulk(-3.3,-1.8,-.6,[[-1.5,-.9]],7,8,wood);bulk(-3.3,-.6,.9,[],7,6,wood);bulk(-3.3,.9,1.8,[[1.02,1.62]],7,5,wood);
- wallX(.9,-3.3,-1.5,[],6,5,cream);wallX(-.6,-3.3,-1.5,[],8,6,cream);
- SP=6;box(-2.4,.15,.38,.95,.46,.4,yel,.05);box(-2.35,.15,.64,.75,.3,.16,yel,.04);box(-1.86,.15,.4,.08,.36,.36,dark,.03);box(-3,.15,.28,.3,.34,.3,grey,.05);box(-2.4,.45,.14,1.2,.07,.12,wood2,.02);box(-2.4,-.15,.14,1.2,.07,.12,wood2,.02);for(let i=0;i<4;i++)cyl(-2.62+i*.18,.15,.75,.035,.07,dark);
- SP=8;wc(-1.85,-1.1,white);slab(-2.75,-2.1,lo,ln(.42),0,.7,white,0,wood);cyl(-2.42,-1.53,.715,.14,.03,steel);
- // E cabina armatore
- S=sgn('E');room(7,-5.58,-3.3,lo,hi,teak,1,cream);
- slab(-5.3,-3.6,lo,.2,0,.52,mat,0,wood);slab(-5.56,-5.3,lo,.2,0,.72,wood);for(const y of[-.95,-.2])box(-5.06,y,.6,.38,.6,.15,pil,.06);slab(-4.65,-3.59,lo,.22,.5,.58,cush);
- slab(-5.3,-3.95,in_(.58),hi,0,.3,wood);for(const x of[-4.95,-4.3]){const w=I(x)-.03;box(x,w-.3,.38,.62,.5,.16,cush,.05);box(x,w-.07,.62,.62,.14,.4,cush,.05)}
+ slab(5.5,LO-.02,x=>-H(x),H,TOP-.03,TOP+.02,white);
+ const bd=x=>H(x)+.02;slab(-LO,LO-.02,x=>Math.max(0,H(x)-.13),bd,TOP-.04,TOP+.03,teak);slab(-LO,LO-.02,x=>-bd(x),x=>Math.min(0,.13-H(x)),TOP-.04,TOP+.03,teak);
+
+ const pl=(a,b,p,q)=>x=>p+(q-p)*(x-a)/(b-a); // bordo dritto fra due punti
+ // gavone catena
+ room(0,4.61,5.5,lo,hi,grey,0,cream);slab(5.48,5.5,lo,hi,0,TOP-.03,wood);
+ // A cabina di prua: letto a V con piedi a prua, pagliolo a punta
+ room(1,2.59,4.59,lo,hi,teak,1,cream);bulk(4.6,-1,1,[],1,0,wood);
+ slab(3.37,4.57,lo,hi,0,.52,mat,0,wood);slab(2.62,3.37,pl(2.59,3.37,.3,.14),hi,0,.52,mat,0,wood);slab(2.62,3.37,lo,pl(2.59,3.37,-.55,-.24),0,.52,mat,0,wood);
+ for(const s of[-1,1]){S=s;slab(2.62,4.57,in_(.13),hi,.5,.68,wood)}S=1;
+ box(2.8,.72,.59,.28,.6,.14,pil,.06);box(2.8,-.77,.59,.28,.52,.14,pil,.06);box(3.95,0,.54,.6,1.05,.07,cush,.03);
+ bulk(2.59,-1.4,1.4,[[-.52,.15]],3,1,wood);
+ // B bagno di prua a sinistra, antibagno con armadi a dritta
+ room(2,1.72,2.59,.15,hi,white,3,white);room(3,1.72,2.59,lo,.15,teak,1,cream);wallX(.15,1.72,2.59,[[1.8,2.3]],3,2,wood);
+ SP=2;slab(1.75,2.56,x=>Math.min(.95,I(x)-.05),hi,0,.8,white,0,wood);wc(1.99,.72,white);
+ slab(2.29,2.56,.2,.6,0,.72,white,0,wood);cyl(2.42,.4,.725,.12,.03,steel);
+ SP=3;slab(1.75,2.3,lo,-.62,0,TOP-.02,wood,0,wood2);for(const x of[1.99,2.06])box(x,-.6,.6,.03,.03,.12,steel,.01);slab(2.33,2.56,lo,-.54,0,.85,cream,0,wood);
+ bulk(1.72,-1.7,1.7,[[-.57,-.04]],4,3,wood);
+ // C dinette: divano a U a sinistra, divano e cuccetta a dritta
+ room(4,-1.66,1.72,lo,hi,teak,1,cream);room(4,-2.43,-1.66,.42,hi,teak,1,cream);
+ slab(-.31,1.69,1.23,hi,0,.82,wood);for(const x of[.34,1.01])slab(x-.008,x+.008,1.23,x=>I(x)-.01,.82,.826,wood2);
+ slab(-.31,.16,.18,1.2,0,.34,wood,0,wood);slab(1.2,1.69,-.03,1.2,0,.34,wood,0,wood);slab(.16,1.2,.8,1.2,0,.34,wood);
+ box(-.075,.66,.4,.46,.95,.14,cush,.05);box(1.445,.56,.4,.47,1.16,.14,cush,.05);box(.68,.98,.4,1.02,.38,.14,cush,.05);
+ for(const[x,l]of[[-.075,.46],[.68,1.02],[1.445,.47]])box(x,1.18,.65,l,.11,.36,cush,.04);
+ box(.68,.36,.68,.96,.76,.05,wood,.02);box(.68,.36,.33,.12,.4,.66,wood2,.02);cyl(.6,.38,.75,.09,.08,white,.12);
+ slab(-.31,1.69,-1,-.58,0,.34,wood);for(let i=0;i<3;i++){box(.02+i*.67,-.79,.4,.65,.42,.14,cush,.05);box(.02+i*.67,-1.05,.68,.65,.11,.42,cush,.04)}
+ slab(-.31,1.69,lo,-1.11,0,.72,mat,0,wood);box(-.12,-1.46,.78,.27,.58,.12,pil,.05);slab(.5,1.6,x=>-I(x)+.1,-1.16,.72,.77,cush);
+ // paratia fra dinette e zona cambusa/carteggio
+ bulk(-.34,-1.95,1.95,[[-.57,.17]],4,4,wood);
+ // cambusa a sinistra: frigo, cucina, lavello doppio contro la paratia
+ slab(-1.66,-.37,.92,hi,0,.86,cream,0,wood);slab(-1.66,-.37,1.65,hi,.86,TOP-.02,wood);slab(-.68,-.37,.18,.92,0,.86,cream,0,wood);
+ box(-1.44,1.16,.868,.32,.4,.02,wood2,.008);box(-.97,1.13,.87,.48,.4,.03,dark,.012);for(const[a,b]of[[-1.09,1.04],[-.85,1.04],[-.97,1.22]])cyl(a,b,.89,.065,.02,steel);
+ for(const y of[.36,.74]){box(-.53,y,.866,.25,.34,.02,steel,.008);box(-.53,y,.871,.2,.28,.02,grey,.008)}cyl(-.4,.55,.95,.013,.17,steel);
+ // blocco scuro della pianta, a poppa della cambusa
+ slab(-2.4,-1.66,.83,hi,0,TOP-.02,wood2);
+ // carteggio a dritta
+ slab(-1.09,-.37,-1.72,-.59,0,.74,wood,0,wood2);box(-.72,-1.1,.75,.5,.7,.012,pil,.004);slab(-1.66,-.37,lo,-1.73,0,TOP-.02,wood);
+ slab(-1.64,-1.12,-1.72,-1.46,0,.8,wood2);slab(-1.56,-1.13,-1.4,-1,0,.36,wood);box(-1.35,-1.2,.42,.42,.4,.13,cush,.05);
+ // scaletta davanti al motore
+ for(let i=0;i<3;i++)box(-1.55+i*.17,0,.4-i*.13,.17,.44,.8-i*.26,i%2?teak:wood,.015);
+ // D vano motore al centro, bagno armatore a sinistra, corridoio a dritta
+ room(5,-3.34,-1.66,lo,-.41,teak,1,cream);room(6,-3.34,-1.66,-.41,.42,grey,0,grey);room(8,-3.34,-2.43,.42,hi,white,3,white);
+ bulk(-1.66,-1.95,-.41,[[-1.02,-.41]],5,4,wood);bulk(-1.66,-.41,.42,[],6,4,wood);bulk(-2.43,.42,1.95,[],8,4,wood);
+ bulk(-3.34,-1.9,-.41,[[-1.02,-.41]],7,5,wood);bulk(-3.34,-.41,.42,[],7,6,wood);bulk(-3.34,.42,1.9,[[.45,.92]],7,8,wood);
+ wallX(-.41,-3.34,-1.66,[],5,6,cream);wallX(.42,-3.34,-2.43,[],6,8,cream);wallX(.42,-2.43,-1.66,[],6,4,cream);
+ SP=6;box(-2.5,0,.38,.95,.46,.4,yel,.05);box(-2.45,0,.64,.75,.3,.16,yel,.04);box(-1.96,0,.4,.08,.36,.36,dark,.03);box(-3.1,0,.28,.3,.34,.3,grey,.05);for(const y of[-.29,.3])box(-2.5,y,.14,1.2,.07,.12,wood2,.02);for(let i=0;i<4;i++)cyl(-2.72+i*.18,0,.75,.035,.07,dark);
+ SP=8;slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
+ SP=5;slab(-3.31,-2.8,lo,-1.06,0,TOP-.02,wood,0,wood2);for(const x of[-3.09,-3.02])box(x,-1.04,.6,.03,.03,.12,steel,.01);
+ slab(-2.78,-1.69,-1.7,-1.06,0,.6,cream,0,wood);slab(-2.78,-1.69,lo,-1.7,0,.85,wood);
+ // piano con tre cerchi, come disegnato sulla pianta
+ for(const x of[-2.5,-2.23,-1.97])cyl(x,-1.38,.606,.28,.012,wood2);for(const x of[-2.5,-2.23,-1.97])cyl(x,-1.38,.612,.262,.012,cream);
+ // E cabina armatore: letto a sinistra, divano a dritta, armadi verso prua
+ room(7,-6.1,-3.34,lo,hi,teak,1,cream);slab(-6.16,-6.08,lo,hi,0,TOP-.04,wood);
+ const bo=curve([[-6.1,.84],[-5.03,1.3],[-4.3,1.54],[-3.94,1.58]]),di=x=>-.46-.18*(x+6.1),dr=curve([[-6.1,-.86],[-5.03,-1.27],[-4.3,-1.53],[-3.94,-1.58]]);
+ slab(-6.08,-3.97,bo,hi,0,.7,wood);slab(-6.08,-3.97,.28,bo,0,.52,mat,0,wood);for(const y of[.62,1.22])box(-4.15,y,.59,.27,.55,.14,pil,.06);slab(-6.02,-4.6,.3,x=>bo(x)-.02,.52,.58,cush);
+ slab(-6.08,-3.97,lo,dr,0,.7,wood);slab(-6.08,-3.97,dr,di,0,.34,wood);slab(-6.05,-3.99,x=>dr(x)+.02,x=>di(x)-.02,.34,.46,cush);box(-4.15,-1.22,.53,.27,.6,.14,pil,.06);
+ slab(-6.08,-4.87,x=>di(x)+.01,.27,0,.62,wood,0,wood2);slab(-4.85,-4.45,x=>di(x)+.01,.27,0,.34,wood);box(-4.65,-.2,.4,.39,.88,.13,cush,.05);
+ for(const s of[1,-1]){S=s;slab(-3.94,-3.37,.95,hi,0,TOP-.02,wood,0,wood2);for(const x of[-3.69,-3.62])box(x,.93,.6,.03,.03,.12,steel,.01);slab(-3.94,-3.45,x=>.95-.55*Math.sqrt(Math.max(0,1-((x+3.94)/.52)**2))*.98,.95,0,.8,cream,0,wood)}
+ S=1;bulk(-3.95,-1.9,1.9,[[-.86,.28]],7,7,wood);
  S=1;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setAttribute('meta',new THREE.Float32BufferAttribute(M,2));return g}
 function wc(x,y,c){box(x,y,.2,.34,.3,.38,c,.08);cyl(x,y,.4,.17,.04,c);box(x+.17,y,.5,.1,.36,.32,c,.03)}
@@ -318,24 +335,23 @@ function init(){
    l.g.material.color.setRGB(...l.c.map(q=>q*s*.8))});
   R.render(scene,cam);tags();if(more)wake()};
  wake=()=>{if(!raf)raf=requestAnimationFrame(draw)};
- rebuild=()=>{boat.geometry.dispose();boat.geometry=build();place();if(sel)fly(sel);wake()};
  fly=id=>{const to=aim(id);if(calm){cam.position.copy(to.p);ctl.target.copy(to.t);ctl.update()}else anim={t:0,p0:cam.position.clone(),p1:to.p,t0:ctl.target.clone(),t1:to.t};wake()};
  let W=0;const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(Math.abs(w-W)>2){W=w;const a=aim(sel);cam.position.copy(a.p);ctl.target.copy(a.t);ctl.update()}wake()});ro.observe(view);
  touch(view)}
 let anim=null;
-function place(){LIGHTS.forEach((l,i)=>{const s=sgn(l.band);l.w=new THREE.Vector3((l.p[0]+l.q[0])/2,s*(l.p[1]+l.q[1])/2,(l.p[2]+l.q[2])/2);
- U.A.value[i].set(l.p[0],s*l.p[1],l.p[2],l.sp);U.B.value[i].set(l.q[0],s*l.q[1],l.q[2],l.t=='spot'?1:0);l.m.position.copy(l.w);l.g.position.copy(l.w);if(l.t=='strip')l.m.rotation.z=Math.atan2(s*(l.q[1]-l.p[1]),l.q[0]-l.p[0])})}
+function place(){LIGHTS.forEach((l,i)=>{l.w=new THREE.Vector3((l.p[0]+l.q[0])/2,(l.p[1]+l.q[1])/2,(l.p[2]+l.q[2])/2);
+ U.A.value[i].set(l.p[0],l.p[1],l.p[2],l.sp);U.B.value[i].set(l.q[0],l.q[1],l.q[2],l.t=='spot'?1:0);l.m.position.copy(l.w);l.g.position.copy(l.w);if(l.t=='strip')l.m.rotation.z=Math.atan2(l.q[1]-l.p[1],l.q[0]-l.p[0])})}
 function aim(id){const a=cam.aspect,v=Math.tan(cam.fov*Math.PI/360),tall=a<1.15,z=ZONES.find(z=>z.id==id);
- const t=z?new THREE.Vector3(z.c[0],sgn(z.band)*z.c[1],.45):new THREE.Vector3(tall?-.1:0,0,tall?.2:.1);
+ const t=z?new THREE.Vector3(z.c[0],z.c[1],.45):new THREE.Vector3(tall?-.1:0,0,tall?.2:.1);
  const el=z?.95:tall?1.12:.92; // elevazione
  let d;if(z)d=z.r/(v*Math.min(1,a))+.6;else d=tall?Math.max(6.7*Math.sin(el)/v+2.4,2.35/(v*a)+2):Math.max(6.7/(v*a)+1.2,3.1/v);
  const f=tall?new THREE.Vector3(-1,-.12,0):new THREE.Vector3(-.16,-1,0);f.normalize().multiplyScalar(Math.cos(el));f.z=Math.sin(el);return{t,p:t.clone().addScaledVector(f,d)}}
 const V=()=>new THREE.Vector3();
 function scr(v){const q=v.clone().project(cam),e=R.domElement;return[(q.x+1)/2*e.clientWidth,(1-q.y)/2*e.clientHeight]}
-function tags(){const used=[],w=$('view').clientWidth,h=$('view').clientHeight;for(const z of[...ZONES].sort((a,b)=>(b.id==sel)-(a.id==sel))){const b=z.tag,[x,y]=scr(new THREE.Vector3(z.c[0],sgn(z.band)*z.c[1],z.id==sel?1.9:.6));const bw=b.offsetWidth||(b._w||90),bh=26;b._w=bw;
+function tags(){const used=[],w=$('view').clientWidth,h=$('view').clientHeight;for(const z of[...ZONES].sort((a,b)=>(b.id==sel)-(a.id==sel))){const b=z.tag,[x,y]=scr(new THREE.Vector3(z.c[0],z.c[1],z.id==sel?1.9:.6));const bw=b.offsetWidth||(b._w||90),bh=26;b._w=bw;
  const X=Math.max(6,Math.min(w-bw-6,x-bw/2));let Y,hit;for(const o of[0,-24,24,-40,40]){Y=y-bh/2+o;hit=Y<62||(sel&&X<170&&Y>h-86)||Y>h-32||x<0||x>w||used.some(u=>X<u[0]+u[2]+4&&X+bw+4>u[0]&&Math.abs(Y-u[1])<bh+2);if(!hit)break}b.style.visibility=hit?'hidden':'visible';if(!hit)used.push([X,Y,bw]);b.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}}
 function touch(view){const cvs=R.domElement;let g=null,down=null,cnt=0;
- const near=(x,y)=>{let b=null,bd=sel?26:18;for(const l of LIGHTS){if(sel&&l.z!=sel)continue;const a=scr(new THREE.Vector3(l.p[0],sgn(l.band)*l.p[1],l.p[2])),c=scr(new THREE.Vector3(l.q[0],sgn(l.band)*l.q[1],l.q[2])),dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y);if(d<bd){bd=d;b=l}}return b};
+ const near=(x,y)=>{let b=null,bd=sel?26:18;for(const l of LIGHTS){if(sel&&l.z!=sel)continue;const a=scr(new THREE.Vector3(l.p[0],l.p[1],l.p[2])),c=scr(new THREE.Vector3(l.q[0],l.q[1],l.q[2])),dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y);if(d<bd){bd=d;b=l}}return b};
  const xy=e=>{const r=cvs.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  const hud=(l,x,y)=>{const h=$('hud');h.hidden=false;h.style.left=Math.max(80,Math.min(view.clientWidth-80,x))+'px';h.style.top=Math.max(60,y)+'px';h.textContent=l.n+': '+(lv(l.id)?Math.round(lv(l.id)*100)+'%':'spenta')};let ht;
  const bye=()=>{clearTimeout(ht);ht=setTimeout(()=>$('hud').hidden=true,900)};
@@ -344,7 +360,8 @@ function touch(view){const cvs=R.domElement;let g=null,down=null,cnt=0;
  const up=e=>{cnt=Math.max(0,cnt-1);const[x,y]=xy(e);if(g){e.stopPropagation();if(!g.moved&&e.type=='pointerup'){toggle(g.l.id);hud(g.l,x,y)}g=null;bye()}
   else if(e.type=='pointerup'&&e.target==cvs&&down&&Math.hypot(x-down[0],y-down[1])<6&&!cnt){const rc=new THREE.Raycaster();rc.setFromCamera({x:x/cvs.clientWidth*2-1,y:1-y/cvs.clientHeight*2},cam);const q=rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-.4),V());if(q){const z=at(q.x,q.y);if(z&&z!=sel)select(z)}}};
  view.addEventListener('pointerup',up,true);view.addEventListener('pointercancel',up,true)}
-function at(x,y){if(Math.abs(y)>H(x))return null;if(x>5.5||x<-5.6)return null;if(x>3.1)return'prua';if(x>1.9)return y*sgn('B')>.35?'bagnop':'anti';if(x>-1.5)return x<-.1&&y*sgn('C')<-.35?'camb':'din';if(x>-3.3){const q=y*sgn('D');return q>.9?'corr':q>-.6?'mot':'bagnoa'}return'arm'}
+function at(x,y){if(Math.abs(y)>H(x)||x>4.6||x<-6.1)return null;if(x>2.59)return'prua';if(x>1.72)return y>.15?'bagnop':'anti';if(x>-.34)return'din';if(x<-3.34)return'arm';
+ if(y>.42)return x>-2.43?'camb':'bagnoa';if(x>-1.66)return y>.2?'camb':'din';return y>-.41?'mot':'corr'}
 try{init()}catch(e){console.error(e);const m=$('msg')||$('view').appendChild(Object.assign(document.createElement('p'),{id:'msg'}));m.textContent='Il modello 3D non parte su questo dispositivo. Le luci si comandano comunque dall\'elenco.'}
 paint();
 }
