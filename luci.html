@@ -119,7 +119,8 @@ const ZONES=[
  {id:'bagnop',n:'Bagno di prua',c:[2.15,.8],r:1.05},
  {id:'anti',n:'Antibagno',c:[2.15,-.6],r:1.1},
  {id:'din',n:'Dinette',c:[.6,0],r:1.95},
- {id:'camb',n:'Cambusa',c:[-1.2,1.05],r:1.35},
+ {id:'camb',n:'Cambusa',c:[-1,1.05],r:1.25},
+ {id:'tec',n:'Locale tecnico',c:[-2.05,1.3],r:1.1},
  {id:'corr',n:'Corridoio',c:[-2.45,-1.05],r:1.35},
  {id:'mot',n:'Vano motore',c:[-2.5,0],r:1.2},
  {id:'arm',n:'Cabina armatore',c:[-4.75,0],r:1.8},
@@ -129,11 +130,11 @@ const WARM=[1,.72,.42],INC=[1,.6,.28],COOL=[.86,.92,1],BLUE=[.1,.28,1],MR='MR16:
 const LIGHTS=[
  {id:'pr1',z:'prua',sp:1,n:'Plafoniera a sinistra',a:.4,e:1,t:'dome',c:COOL,p:[3.3,.55,1.6],k:MR},
  {id:'pr2',z:'prua',sp:1,n:'Plafoniera a dritta',a:.4,e:1,t:'dome',c:COOL,p:[3.3,-.55,1.6],k:MR},
- {id:'bp',z:'bagnop',sp:2,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[1.88,1.12,1],q:[2.38,1.02,1]},
+ {id:'bp',z:'bagnop',sp:2,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[2.5,.18,1.25],q:[2.5,.66,1.25]},
  {id:'an',z:'anti',sp:3,n:'Plafoniera',a:1.4,t:'dome',c:INC,p:[2.15,-.25,1.55],k:'Lampadina a incandescenza'},
  {id:'d1',z:'din',sp:4,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[1.35,-.3,1.65],k:MR},
  {id:'d2',z:'din',sp:4,n:'Faretto sul tavolo',a:.52,t:'spot',c:WARM,p:[.68,.35,1.65],k:MR},
- {id:'d3',z:'din',sp:4,n:'Faretto sopra la cucina',a:.52,t:'spot',c:WARM,p:[-1,.45,1.65],k:MR},
+ {id:'d3',z:'camb',sp:4,n:'Faretto sopra la cucina',a:.52,t:'spot',c:WARM,p:[-1,.45,1.65],k:MR},
  {id:'dc',z:'din',sp:4,n:'Plafoniera del carteggio',a:.27,t:'dome',c:COOL,p:[-.75,-1.05,1.5]},
  {id:'sp',z:'din',sp:4,n:'Striscia di sinistra',a:1.64,t:'strip',c:WARM,p:[-.28,1.27,.97],q:[1.66,1.27,.97]},
  {id:'ss',z:'din',sp:4,n:'Striscia di dritta',a:1.64,t:'strip',c:WARM,p:[-.28,-1.16,1],q:[1.66,-1.16,1]},
@@ -142,7 +143,7 @@ const LIGHTS=[
  {id:'b2',z:'din',sp:4,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[1.67,-.52,.25]},
  {id:'b3',z:'din',sp:4,n:'LED blu 3',a:.025,e:1,t:'blue',c:BLUE,p:[-1.62,.36,.25]},
  {id:'b4',z:'din',sp:4,n:'LED blu 4',a:.025,e:1,t:'blue',c:BLUE,p:[-1.62,-.36,.25]},
- {id:'ca',z:'camb',sp:4,n:'Striscia 1,36 m',a:1.13,t:'strip',c:WARM,p:[-1.64,1.62,1.02],q:[-.37,1.62,1.02],k:'La candidata per la prima luce vera'},
+ {id:'ca',z:'tec',sp:9,n:'Striscia verticale',a:1.13,t:'strip',c:WARM,p:[-1.72,.92,.08],q:[-1.72,.92,1.4],k:'La candidata per la prima luce vera'},
  {id:'c1',z:'corr',sp:5,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-2,-.72,1.6],k:MR},
  {id:'c2',z:'corr',sp:5,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-3,-.72,1.6],k:MR},
  {id:'mo',z:'mot',sp:6,n:'Luce di servizio',a:1.4,t:'bulb',c:INC,p:[-1.85,0,1.05],k:'Lampadina a incandescenza'},
@@ -157,7 +158,7 @@ const SCENES=[
  ['off','Spegni tutto',{}],
  ['porto','In porto',{sp:1,ss:1,sf:1}],
  ['rada','In rada',{ss:.4}],
- ['cucina','Cucino',{ca:1,d3:.8}],
+ ['cucina','Cucino',{d3:1,ca:.5}],
  ['notte','Notte',{c1:.1,an:.08}],
  ['leggo','Leggo a letto',{l2:.6}],
  ['ospiti','Ospiti',{sp:.6,ss:.6,b1:1,b2:1,pr1:.5,c1:.4}],
@@ -255,7 +256,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  SP=3;slab(1.75,2.3,lo,-.62,0,TOP-.02,wood,0,wood2);for(const x of[1.99,2.06])box(x,-.6,.6,.03,.03,.12,steel,.01);slab(2.33,2.56,lo,-.54,0,.85,cream,0,wood);
  bulk(1.72,-1.7,1.7,[[-.57,-.04]],4,3,wood);
  // C dinette: divano a U a sinistra, divano e cuccetta a dritta
- room(4,-1.66,1.72,lo,hi,teak,1,cream);room(4,-2.43,-1.66,.42,hi,teak,1,cream);
+ room(4,-1.66,1.72,lo,hi,teak,1,cream);room(4,-2.43,-1.66,.42,.83,teak,1,cream);
  slab(-.31,1.69,1.23,hi,0,.82,wood);for(const x of[.34,1.01])slab(x-.008,x+.008,1.23,x=>I(x)-.01,.82,.826,wood2);
  slab(-.31,.16,.18,1.2,0,.34,wood,0,wood);slab(1.2,1.69,-.03,1.2,0,.34,wood,0,wood);slab(.16,1.2,.8,1.2,0,.34,wood);
  box(-.075,.66,.4,.46,.95,.14,cush,.05);box(1.445,.56,.4,.47,1.16,.14,cush,.05);box(.68,.98,.4,1.02,.38,.14,cush,.05);
@@ -269,30 +270,33 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  slab(-1.66,-.37,.92,hi,0,.86,cream,0,wood);slab(-1.66,-.37,1.65,hi,.86,TOP-.02,wood);slab(-.68,-.37,.18,.92,0,.86,cream,0,wood);
  box(-1.44,1.16,.868,.32,.4,.02,wood2,.008);box(-.97,1.13,.87,.48,.4,.03,dark,.012);for(const[a,b]of[[-1.09,1.04],[-.85,1.04],[-.97,1.22]])cyl(a,b,.89,.065,.02,steel);
  for(const y of[.36,.74]){box(-.53,y,.866,.25,.34,.02,steel,.008);box(-.53,y,.871,.2,.28,.02,grey,.008)}cyl(-.4,.55,.95,.013,.17,steel);
- // blocco scuro della pianta, a poppa della cambusa
- slab(-2.4,-1.66,.83,hi,0,TOP-.02,wood2);
+ // locale tecnico: pentole e stoviglie verso l'interno, boiler e autoclave verso la murata
+ room(9,-2.43,-1.66,.83,hi,teak,1,cream);wallX(.83,-2.43,-1.66,[[-2.12,-1.7]],4,9,wood);bulk(-1.66,.83,1.95,[],9,4,wood);
+ SP=9;for(const z of[.42,.74])slab(-2.4,-2.14,.87,1.3,z-.02,z,wood);cyl(-2.27,.99,.8,.09,.12,steel);cyl(-2.27,1.19,.785,.075,.09,dark);cyl(-2.27,1.01,.48,.1,.12,yel);cyl(-2.28,1.2,.455,.04,.07,white);cyl(-2.2,1.12,.455,.04,.07,white);
+ cyl(-2.18,1.58,.38,.19,.62,white);cyl(-2.18,1.58,.7,.15,.03,grey);box(-1.84,1.55,.12,.24,.16,.14,dark,.02);cyl(-1.84,1.68,.3,.08,.24,steel);
  // carteggio a dritta
+ SP=4;
  slab(-1.09,-.37,-1.72,-.59,0,.74,wood,0,wood2);box(-.72,-1.1,.75,.5,.7,.012,pil,.004);slab(-1.66,-.37,lo,-1.73,0,TOP-.02,wood);
  slab(-1.64,-1.12,-1.72,-1.46,0,.8,wood2);slab(-1.56,-1.13,-1.4,-1,0,.36,wood);box(-1.35,-1.2,.42,.42,.4,.13,cush,.05);
  // scaletta davanti al motore
  for(let i=0;i<3;i++)box(-1.55+i*.17,0,.4-i*.13,.17,.44,.8-i*.26,i%2?teak:wood,.015);
  // D vano motore al centro, bagno armatore a sinistra, corridoio a dritta
  room(5,-3.34,-1.66,lo,-.41,teak,1,cream);room(6,-3.34,-1.66,-.41,.42,grey,0,grey);room(8,-3.34,-2.43,.42,hi,white,3,white);
- bulk(-1.66,-1.95,-.41,[[-1.02,-.41]],5,4,wood);bulk(-1.66,-.41,.42,[],6,4,wood);bulk(-2.43,.42,1.95,[],8,4,wood);
+ bulk(-1.66,-1.95,-.41,[[-1.02,-.41]],5,4,wood);bulk(-1.66,-.41,.42,[],6,4,wood);bulk(-2.43,.42,.83,[],8,4,wood);bulk(-2.43,.83,1.95,[],8,9,wood);
  bulk(-3.34,-1.9,-.41,[[-1.02,-.41]],7,5,wood);bulk(-3.34,-.41,.42,[],7,6,wood);bulk(-3.34,.42,1.9,[[.45,.92]],7,8,wood);
  wallX(-.41,-3.34,-1.66,[],5,6,cream);wallX(.42,-3.34,-2.43,[],6,8,cream);wallX(.42,-2.43,-1.66,[],6,4,cream);
  SP=6;box(-2.5,0,.38,.95,.46,.4,yel,.05);box(-2.45,0,.64,.75,.3,.16,yel,.04);box(-1.96,0,.4,.08,.36,.36,dark,.03);box(-3.1,0,.28,.3,.34,.3,grey,.05);for(const y of[-.29,.3])box(-2.5,y,.14,1.2,.07,.12,wood2,.02);for(let i=0;i<4;i++)cyl(-2.72+i*.18,0,.75,.035,.07,dark);
  SP=8;slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
- SP=5;slab(-3.31,-2.8,lo,-1.06,0,TOP-.02,wood,0,wood2);for(const x of[-3.09,-3.02])box(x,-1.04,.6,.03,.03,.12,steel,.01);
- slab(-2.78,-1.69,-1.7,-1.06,0,.6,cream,0,wood);slab(-2.78,-1.69,lo,-1.7,0,.85,wood);
- // piano con tre cerchi, come disegnato sulla pianta
- for(const x of[-2.5,-2.23,-1.97])cyl(x,-1.38,.606,.28,.012,wood2);for(const x of[-2.5,-2.23,-1.97])cyl(x,-1.38,.612,.262,.012,cream);
+ // piani di stoccaggio lungo tutto il corridoio
+ SP=5;slab(-3.31,-1.69,-1.62,-1.06,0,.5,cream,0,wood);slab(-3.31,-1.69,lo,-1.62,0,.85,cream,0,wood);slab(-3.31,-1.69,-1.08,-1.05,.5,.56,wood);
+ for(const[x,l,h,c]of[[-3.05,.36,.24,mat],[-2.62,.4,.3,cush],[-2.17,.34,.2,yel],[-1.88,.18,.28,grey]])box(x,-1.35,.5+h/2,l,.4,h,c,.03);
  // E cabina armatore: letto a sinistra, divano a dritta, armadi verso prua
  room(7,-6.1,-3.34,lo,hi,teak,1,cream);slab(-6.16,-6.08,lo,hi,0,TOP-.04,wood);
  const bo=curve([[-6.1,.84],[-5.03,1.3],[-4.3,1.54],[-3.94,1.58]]),di=x=>-.46-.18*(x+6.1),dr=curve([[-6.1,-.86],[-5.03,-1.27],[-4.3,-1.53],[-3.94,-1.58]]);
  slab(-6.08,-3.97,bo,hi,0,.7,wood);slab(-6.08,-3.97,.28,bo,0,.52,mat,0,wood);for(const y of[.62,1.22])box(-4.15,y,.59,.27,.55,.14,pil,.06);slab(-6.02,-4.6,.3,x=>bo(x)-.02,.52,.58,cush);
  slab(-6.08,-3.97,lo,dr,0,.7,wood);slab(-6.08,-3.97,dr,di,0,.34,wood);slab(-6.05,-3.99,x=>dr(x)+.02,x=>di(x)-.02,.34,.46,cush);box(-4.15,-1.22,.53,.27,.6,.14,pil,.06);
  slab(-6.08,-4.87,x=>di(x)+.01,.27,0,.62,wood,0,wood2);slab(-4.85,-4.45,x=>di(x)+.01,.27,0,.34,wood);box(-4.65,-.2,.4,.39,.88,.13,cush,.05);
+ box(-5.7,-.12,.63,.2,.3,.03,dark,.01);box(-5.7,-.12,.7,.04,.06,.14,dark,.01);box(-5.7,-.12,.97,.05,.74,.44,dark,.015);slab(-5.674,-5.672,-.46,.22,.77,1.17,hex('#27424f'));
  for(const s of[1,-1]){S=s;slab(-3.94,-3.37,.95,hi,0,TOP-.02,wood,0,wood2);for(const x of[-3.69,-3.62])box(x,.93,.6,.03,.03,.12,steel,.01);slab(-3.94,-3.45,x=>.95-.55*Math.sqrt(Math.max(0,1-((x+3.94)/.52)**2))*.98,.95,0,.8,cream,0,wood)}
  S=1;bulk(-3.95,-1.9,1.9,[[-.86,.28]],7,7,wood);
  S=1;
@@ -320,8 +324,8 @@ function init(){
  boat=new THREE.Mesh(build(),mat);scene.add(boat);
  const sea=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;void main(){float d=length(q*vec2(.75,1.5));gl_FragColor=vec4(.12,.3,.31,.75*smoothstep(8.,1.5,d));}'}));sea.position.z=-.2;scene.add(sea);
  const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(cv);
- for(const l of LIGHTS){l.cur=calm?lv(l.id):0;l.q=l.q||l.p;const len=Math.hypot(l.q[0]-l.p[0],l.q[1]-l.p[1]);
-  const g={spot:()=>new THREE.CylinderGeometry(.06,.06,.035,20).rotateX(Math.PI/2),dome:()=>new THREE.CylinderGeometry(.08,.11,.05,24).rotateX(Math.PI/2),bulb:()=>new THREE.SphereGeometry(.055,16,12),lamp:()=>new THREE.CylinderGeometry(.06,.11,.15,20,1,true).rotateX(Math.PI/2),blue:()=>new THREE.SphereGeometry(.03,12,8),strip:()=>new THREE.BoxGeometry(len,.025,.03)}[l.t]();
+ for(const l of LIGHTS){l.cur=calm?lv(l.id):0;l.q=l.q||l.p;const len=Math.hypot(l.q[0]-l.p[0],l.q[1]-l.p[1],l.q[2]-l.p[2]),su=l.q[2]!=l.p[2]; // su = striscia verticale
+  const g={spot:()=>new THREE.CylinderGeometry(.06,.06,.035,20).rotateX(Math.PI/2),dome:()=>new THREE.CylinderGeometry(.08,.11,.05,24).rotateX(Math.PI/2),bulb:()=>new THREE.SphereGeometry(.055,16,12),lamp:()=>new THREE.CylinderGeometry(.06,.11,.15,20,1,true).rotateX(Math.PI/2),blue:()=>new THREE.SphereGeometry(.03,12,8),strip:()=>su?new THREE.BoxGeometry(.03,.03,len):new THREE.BoxGeometry(len,.025,.03)}[l.t]();
   l.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));l.g=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
   if(l.t=='strip')l.g.visible=false;else l.g.scale.setScalar(l.t=='blue'?.3:l.t=='spot'?.5:.7);scene.add(l.m,l.g)}
  for(const z of ZONES){const b=document.createElement('button');b.className='tag';b.textContent=z.n;b.onclick=()=>select(z.id);b.tabIndex=-1;$('tags').append(b);z.tag=b}
@@ -361,7 +365,7 @@ function touch(view){const cvs=R.domElement;let g=null,down=null,cnt=0;
   else if(e.type=='pointerup'&&e.target==cvs&&down&&Math.hypot(x-down[0],y-down[1])<6&&!cnt){const rc=new THREE.Raycaster();rc.setFromCamera({x:x/cvs.clientWidth*2-1,y:1-y/cvs.clientHeight*2},cam);const q=rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),-.4),V());if(q){const z=at(q.x,q.y);if(z&&z!=sel)select(z)}}};
  view.addEventListener('pointerup',up,true);view.addEventListener('pointercancel',up,true)}
 function at(x,y){if(Math.abs(y)>H(x)||x>4.6||x<-6.1)return null;if(x>2.59)return'prua';if(x>1.72)return y>.15?'bagnop':'anti';if(x>-.34)return'din';if(x<-3.34)return'arm';
- if(y>.42)return x>-2.43?'camb':'bagnoa';if(x>-1.66)return y>.2?'camb':'din';return y>-.41?'mot':'corr'}
+ if(y>.83&&x>-2.43&&x<-1.66)return'tec';if(y>.42)return x>-2.43?'camb':'bagnoa';if(x>-1.66)return y>.2?'camb':'din';return y>-.41?'mot':'corr'}
 try{init()}catch(e){console.error(e);const m=$('msg')||$('view').appendChild(Object.assign(document.createElement('p'),{id:'msg'}));m.textContent='Il modello 3D non parte su questo dispositivo. Le luci si comandano comunque dall\'elenco.'}
 paint();
 }
