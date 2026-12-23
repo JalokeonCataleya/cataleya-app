@@ -153,7 +153,7 @@ const LIGHTS=[
  {id:'l2',z:'arm',sp:7,n:'Abat-jour interna',a:1.6,t:'lamp',c:INC,p:[-4.06,.42,.95],k:'Lampadina a incandescenza'},
  {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,.36,.25]},
  {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,-.36,.25]},
- {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.15,1.38,1],q:[-2.62,1.4,1]}];
+ {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-2.5,.48,1.25],q:[-2.5,.96,1.25]}];
 const SCENES=[
  ['off','Spegni tutto',{}],
  ['porto','In porto',{sp:1,ss:1,sf:1}],
@@ -231,7 +231,7 @@ function room(sp,x0,x1,lo,hi,floor,k,liner){SP=sp;slab(x0,x1,lo,hi,0,0,floor,k);
  const n=Math.ceil((x1-x0)/.15);for(const[b,s]of[[lo,-1],[hi,1]])if(typeof b=='function')for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,c=x0+(x1-x0)*(i+1)/n;quad([a,b(a),0],[c,b(c),0],[c,b(c),TOP],[a,b(a),TOP],[0,-s,0],liner)}}
 
 function build(){P.length=Nn.length=Cc.length=M.length=0;
- const teak=hex('#a8703f'),wood=hex('#9a5f34'),wood2=hex('#7e4a28'),cream=hex('#efe4cf'),white=hex('#f4f4f0'),cush=hex('#4f8a8b'),mat=hex('#e9dfcb'),pil=hex('#fbf7ee'),steel=hex('#9aa5a8'),dark=hex('#2b2f31'),yel=hex('#f0c21c'),grey=hex('#8b9391');
+ const teak=hex('#a8703f'),wood=hex('#9a5f34'),wood2=hex('#7e4a28'),cream=hex('#efe4cf'),white=hex('#f4f4f0'),cush=hex('#4f8a8b'),mat=hex('#e9dfcb'),pil=hex('#fbf7ee'),steel=hex('#9aa5a8'),dark=hex('#2b2f31'),yel=hex('#f0c21c'),grey=hex('#8b9391'),mir=hex('#c9dde0');
  const lo=x=>-I(x),hi=I,in_=(d)=>x=>I(x)-d,ln=(d)=>x=>-I(x)+d;
  // scafo
  S=1;SP=0;const ns=60,nk=8,pt=(i,k,s)=>{const x=-LO+12.37*i/ns,u=k/nk,z=TOP+.02-u*1.27;return[x-(i==ns?u*.4:0),s*H(x)*(1-.02*u),z]};
@@ -251,7 +251,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  bulk(2.59,-1.4,1.4,[[-.52,.15]],3,1,wood);
  // B bagno di prua a sinistra, antibagno con armadi a dritta
  room(2,1.72,2.59,.15,hi,white,3,white);room(3,1.72,2.59,lo,.15,teak,1,cream);wallX(.15,1.72,2.59,[[1.8,2.3]],3,2,wood);
- SP=2;slab(1.75,2.56,x=>Math.min(.95,I(x)-.05),hi,0,.8,white,0,wood);wc(1.99,.72,white);
+ SP=2;slab(2.555,2.563,.2,.64,.78,1.03,mir);slab(1.75,2.56,x=>Math.min(.95,I(x)-.05),hi,0,.8,white,0,wood);wc(1.99,.72,white);
  slab(2.29,2.56,.2,.6,0,.72,white,0,wood);cyl(2.42,.4,.725,.12,.03,steel);
  SP=3;slab(1.75,2.3,lo,-.62,0,TOP-.02,wood,0,wood2);for(const x of[1.99,2.06])box(x,-.6,.6,.03,.03,.12,steel,.01);slab(2.33,2.56,lo,-.54,0,.85,cream,0,wood);
  bulk(1.72,-1.7,1.7,[[-.57,-.04]],4,3,wood);
@@ -286,7 +286,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  bulk(-3.34,-1.9,-.41,[[-1.02,-.41]],7,5,wood);bulk(-3.34,-.41,.42,[],7,6,wood);bulk(-3.34,.42,1.9,[[.45,.92]],7,8,wood);
  wallX(-.41,-3.34,-1.66,[],5,6,cream);wallX(.42,-3.34,-2.43,[],6,8,cream);wallX(.42,-2.43,-1.66,[],6,4,cream);
  SP=6;box(-2.5,0,.38,.95,.46,.4,yel,.05);box(-2.45,0,.64,.75,.3,.16,yel,.04);box(-1.96,0,.4,.08,.36,.36,dark,.03);box(-3.1,0,.28,.3,.34,.3,grey,.05);for(const y of[-.29,.3])box(-2.5,y,.14,1.2,.07,.12,wood2,.02);for(let i=0;i<4;i++)cyl(-2.72+i*.18,0,.75,.035,.07,dark);
- SP=8;slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
+ SP=8;slab(-2.466,-2.457,.5,.94,.78,1.03,mir);slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
  // piani di stoccaggio lungo tutto il corridoio
  SP=5;slab(-3.31,-1.69,-1.62,-1.06,0,.5,cream,0,wood);slab(-3.31,-1.69,lo,-1.62,0,.85,cream,0,wood);slab(-3.31,-1.69,-1.08,-1.05,.5,.56,wood);
  for(const[x,l,h,c]of[[-3.05,.36,.24,mat],[-2.62,.4,.3,cush],[-2.17,.34,.2,yel],[-1.88,.18,.28,grey]])box(x,-1.35,.5+h/2,l,.4,h,c,.03);
