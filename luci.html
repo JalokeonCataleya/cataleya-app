@@ -153,7 +153,7 @@ const LIGHTS=[
  {id:'l2',z:'arm',sp:7,n:'Abat-jour interna',a:1.6,t:'lamp',c:INC,p:[-4.06,.42,.95],k:'Lampadina a incandescenza'},
  {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,.36,.25]},
  {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,-.36,.25]},
- {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-2.5,.48,1.25],q:[-2.5,.96,1.25]}];
+ {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.14,1.04,1.25],q:[-2.64,1.04,1.25]}];
 const SCENES=[
  ['off','Spegni tutto',{}],
  ['porto','In porto',{sp:1,ss:1,sf:1}],
@@ -286,7 +286,7 @@ function build(){P.length=Nn.length=Cc.length=M.length=0;
  bulk(-3.34,-1.9,-.41,[[-1.02,-.41]],7,5,wood);bulk(-3.34,-.41,.42,[],7,6,wood);bulk(-3.34,.42,1.9,[[.45,.92]],7,8,wood);
  wallX(-.41,-3.34,-1.66,[],5,6,cream);wallX(.42,-3.34,-2.43,[],6,8,cream);wallX(.42,-2.43,-1.66,[],6,4,cream);
  SP=6;box(-2.5,0,.38,.95,.46,.4,yel,.05);box(-2.45,0,.64,.75,.3,.16,yel,.04);box(-1.96,0,.4,.08,.36,.36,dark,.03);box(-3.1,0,.28,.3,.34,.3,grey,.05);for(const y of[-.29,.3])box(-2.5,y,.14,1.2,.07,.12,wood2,.02);for(let i=0;i<4;i++)cyl(-2.72+i*.18,0,.75,.035,.07,dark);
- SP=8;slab(-2.466,-2.457,.5,.94,.78,1.03,mir);slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
+ SP=8;slab(-3.31,-2.46,1.36,hi,0,.8,white,0,wood);wc(-3.02,1.1,white);slab(-2.72,-2.46,.48,.98,0,.72,white,0,wood);cyl(-2.59,.72,.725,.12,.03,steel);
  // piani di stoccaggio lungo tutto il corridoio
  SP=5;slab(-3.31,-1.69,-1.62,-1.06,0,.5,cream,0,wood);slab(-3.31,-1.69,lo,-1.62,0,.85,cream,0,wood);slab(-3.31,-1.69,-1.08,-1.05,.5,.56,wood);
  for(const[x,l,h,c]of[[-3.05,.36,.24,mat],[-2.62,.4,.3,cush],[-2.17,.34,.2,yel],[-1.88,.18,.28,grey]])box(x,-1.35,.5+h/2,l,.4,h,c,.03);
