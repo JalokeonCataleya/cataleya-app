@@ -149,8 +149,8 @@ const LIGHTS=[
  {id:'mo',z:'mot',sp:6,n:'Luce di servizio',a:1.4,t:'bulb',c:INC,p:[-2.1,-.26,1.05],k:'Lampadina a incandescenza'},
  {id:'a1',z:'arm',sp:7,n:'Faretto verso prua',a:.52,t:'spot',c:WARM,p:[-3.7,-.05,1.65],k:MR},
  {id:'a2',z:'arm',sp:7,n:'Faretto verso poppa',a:.52,t:'spot',c:WARM,p:[-4.65,-.1,1.65],k:MR},
- {id:'l1',z:'arm',sp:7,n:'Abat-jour esterna',a:1.6,t:'lamp',c:INC,p:[-4.06,1.45,.95],k:'Lampadina a incandescenza'},
- {id:'l2',z:'arm',sp:7,n:'Abat-jour interna',a:1.6,t:'lamp',c:INC,p:[-4.06,.42,.95],k:'Lampadina a incandescenza'},
+ {id:'l1',z:'arm',sp:7,n:'Abat-jour di sinistra',a:1.6,t:'lamp',c:INC,p:[-4.06,1.45,.95],k:'Lampadina a incandescenza'},
+ {id:'l2',z:'arm',sp:7,n:'Abat-jour di dritta',a:1.6,t:'lamp',c:INC,p:[-4.09,-1.36,.95],k:'Lampadina a incandescenza'},
  {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,.36,.25]},
  {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-3.4,-.36,.25]},
  {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.14,1.04,1.25],q:[-2.64,1.04,1.25]}];
@@ -160,11 +160,11 @@ const SCENES=[
  ['rada','In rada',{ss:.4}],
  ['cucina','Cucino',{d3:1,ca:.5}],
  ['notte','Notte',{c1:.1,an:.08}],
- ['leggo','Leggo a letto',{l2:.6}],
+ ['leggo','Leggo a letto',{l1:.6}],
  ['ospiti','Ospiti',{sp:.6,ss:.6,b1:1,b2:1,pr1:.5,c1:.4}],
  ['tutte','Tutte accese',Object.fromEntries(LIGHTS.map(l=>[l.id,1]))]];
 /* ---------- stato ---------- */
-const KEY='cataleya-luci-v1'; let st={lv:{sp:.8,ss:.8,ca:.6,l2:.5},mem:{},mine:null}, sel=null, undo=null;
+const KEY='cataleya-luci-v1'; let st={lv:{sp:.8,ss:.8,ca:.6,l1:.5},mem:{},mine:null}, sel=null, undo=null;
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const lv=id=>st.lv[id]||0;
