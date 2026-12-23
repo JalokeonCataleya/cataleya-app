@@ -126,7 +126,7 @@ const ZONES=[
  {id:'arm',n:'Cabina armatore',c:[-4.75,0],r:1.8},
  {id:'bagnoa',n:'Bagno armatore',c:[-2.88,1.1],r:1.05}];
 const WARM=[1,.72,.42],INC=[1,.6,.28],COOL=[.86,.92,1],BLUE=[.1,.28,1],MR='MR16: dimmer da provare';
-// t: spot (faretto), dome (plafoniera), strip, bulb, lamp (abat-jour), blue
+// t: spot (faretto), dome (plafoniera), strip, bulb, lamp (abat-jour), wall (applique), blue
 const LIGHTS=[
  {id:'pr1',z:'prua',sp:1,n:'Plafoniera a sinistra',a:.4,e:1,t:'dome',c:COOL,p:[3.3,.55,1.6],k:MR},
  {id:'pr2',z:'prua',sp:1,n:'Plafoniera a dritta',a:.4,e:1,t:'dome',c:COOL,p:[3.3,-.55,1.6],k:MR},
@@ -153,7 +153,9 @@ const LIGHTS=[
  {id:'l2',z:'arm',sp:7,n:'Abat-jour di dritta',a:1.6,t:'lamp',c:INC,p:[-4.09,-1.36,.95],k:'Lampadina a incandescenza'},
  {id:'e1',z:'arm',sp:7,n:'LED blu 1',a:.025,e:1,t:'blue',c:BLUE,p:[-4.66,.78,1.6]},
  {id:'e2',z:'arm',sp:7,n:'LED blu 2',a:.025,e:1,t:'blue',c:BLUE,p:[-4.63,-.73,1.6]},
- {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.14,1.04,1.25],q:[-2.64,1.04,1.25]}];
+ {id:'ba',z:'bagnoa',sp:8,n:'Striscia 2 × 25 cm',a:.42,t:'strip',c:WARM,p:[-3.14,1.04,1.25],q:[-2.64,1.04,1.25]},
+ // luci a 220V: ac:1 e a:0, fuori dal conto degli ampere a 12V
+ {id:'v1',z:'din',sp:4,n:'Applique di sinistra',a:0,ac:1,t:'wall',c:WARM,p:[1.62,.13,.98]}];
 const SCENES=[
  ['off','Spegni tutto',{}],
  ['porto','In porto',{sp:1,ss:1,sf:1}],
@@ -191,11 +193,11 @@ function select(id){sel=id;for(const z of ZONES){const s=$('z-'+z.id),o=z.id==id
 function paint(){let A=0,N=0;
  for(const l of LIGHTS){const v=lv(l.id),r=$('l-'+l.id);A+=l.a*v;N+=v>0;
   r.querySelector('.sw').setAttribute('aria-checked',v>0);const i=$('r-'+l.id);if(+i.value!=Math.round(v*100))i.value=Math.round(v*100);
-  r.querySelector('small').textContent=(v?Math.round(v*100)+'% · ':'')+it(l.a*(v||1),l.a<.1?3:2)+' A'+(l.e?' (stima)':'')+(v?'':' al massimo')+(l.k?' · '+l.k:'')}
+  r.querySelector('small').textContent=(v?Math.round(v*100)+'% · ':'')+(l.ac?'220V, non pesa sulle batterie':it(l.a*(v||1),l.a<.1?3:2)+' A'+(l.e?' (stima)':'')+(v?'':' al massimo'))+(l.k?' · '+l.k:'')}
  for(const z of ZONES){const L=LIGHTS.filter(l=>l.z==z.id),n=L.filter(l=>lv(l.id)).length,s=$('z-'+z.id);s.classList.toggle('on',n>0);
-  s.querySelector('small').textContent=n?(L.length==1?'accesa':n+' su '+L.length+(n==1?' accesa':' accese'))+' · '+it(L.reduce((a,l)=>a+l.a*lv(l.id),0),2)+' A':L.length==1?'spenta':'tutte spente';
+  s.querySelector('small').textContent=n?(L.length==1?'accesa':n+' su '+L.length+(n==1?' accesa':' accese'))+(L.some(l=>lv(l.id)&&!l.ac)?' · '+it(L.reduce((a,l)=>a+l.a*lv(l.id),0),2)+' A':' · 220V'):L.length==1?'spenta':'tutte spente';
   s.querySelector('[data-all]').setAttribute('aria-checked',n>0);if(z.tag){z.tag.classList.toggle('on',n>0);z.tag.classList.toggle('sel',sel==z.id)}}
- $('amp').textContent=it(A)+' A';$('cnt').textContent=N?`${N} ${N==1?'luce accesa':'luci accese'}, ${it(A*12,0)} W`:'tutto spento';
+ $('amp').textContent=it(A)+' A';$('cnt').textContent=N?`${N} ${N==1?'luce accesa':'luci accese'}, ${it(A*12,0)} W a 12V`:'tutto spento';
  $('ah').textContent=`Lasciate così per 5 ore: ${it(A*5,0)} Ah, il ${it(A*5/3.2,0)}% del banco nuovo da 320 Ah.`;
  keep();wake()}
 
@@ -325,7 +327,7 @@ function init(){
  const sea=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;void main(){float d=length(q*vec2(.75,1.5));gl_FragColor=vec4(.12,.3,.31,.75*smoothstep(8.,1.5,d));}'}));sea.position.z=-.2;scene.add(sea);
  const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(cv);
  for(const l of LIGHTS){l.cur=calm?lv(l.id):0;l.q=l.q||l.p;const len=Math.hypot(l.q[0]-l.p[0],l.q[1]-l.p[1],l.q[2]-l.p[2]),su=l.q[2]!=l.p[2]; // su = striscia verticale
-  const g={spot:()=>new THREE.CylinderGeometry(.06,.06,.035,20).rotateX(Math.PI/2),dome:()=>new THREE.CylinderGeometry(.08,.11,.05,24).rotateX(Math.PI/2),bulb:()=>new THREE.SphereGeometry(.055,16,12),lamp:()=>new THREE.CylinderGeometry(.06,.11,.15,20,1,true).rotateX(Math.PI/2),blue:()=>new THREE.SphereGeometry(.03,12,8),strip:()=>su?new THREE.BoxGeometry(.03,.03,len):new THREE.BoxGeometry(len,.025,.03)}[l.t]();
+  const g={spot:()=>new THREE.CylinderGeometry(.06,.06,.035,20).rotateX(Math.PI/2),dome:()=>new THREE.CylinderGeometry(.08,.11,.05,24).rotateX(Math.PI/2),bulb:()=>new THREE.SphereGeometry(.055,16,12),lamp:()=>new THREE.CylinderGeometry(.06,.11,.15,20,1,true).rotateX(Math.PI/2),wall:()=>new THREE.CylinderGeometry(.05,.08,.13,20,1,true).rotateX(Math.PI/2),blue:()=>new THREE.SphereGeometry(.03,12,8),strip:()=>su?new THREE.BoxGeometry(.03,.03,len):new THREE.BoxGeometry(len,.025,.03)}[l.t]();
   l.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));l.g=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
   if(l.t=='strip')l.g.visible=false;else l.g.scale.setScalar(l.t=='blue'?.3:l.t=='spot'?.5:.7);scene.add(l.m,l.g)}
  for(const z of ZONES){const b=document.createElement('button');b.className='tag';b.textContent=z.n;b.onclick=()=>select(z.id);b.tabIndex=-1;$('tags').append(b);z.tag=b}
@@ -334,7 +336,7 @@ function init(){
  const draw=t=>{raf=0;const dt=Math.min(60,t-last||16);last=t;let more=false;
   if(anim){anim.t=Math.min(1,anim.t+dt/650);const e=1-(1-anim.t)**3;cam.position.lerpVectors(anim.p0,anim.p1,e);ctl.target.lerpVectors(anim.t0,anim.t1,e);cam.lookAt(ctl.target);if(anim.t<1)more=true;else{anim=null;ctl.update()}}
   LIGHTS.forEach((l,i)=>{const v=lv(l.id),d=v-l.cur;if(Math.abs(d)<.004||calm)l.cur=v;else{l.cur+=d*Math.min(1,dt/110);more=true}
-   const k=l.cur**1.6*({spot:1.5,dome:.8,strip:.42,bulb:.75,lamp:.55,blue:.12}[l.t]);U.L.value[i].set(l.c[0]*k,l.c[1]*k,l.c[2]*k);
+   const k=l.cur**1.6*({spot:1.5,dome:.8,strip:.42,bulb:.75,lamp:.55,wall:.55,blue:.12}[l.t]);U.L.value[i].set(l.c[0]*k,l.c[1]*k,l.c[2]*k);
    const s=l.cur?.35+.65*l.cur:0,o=[.36,.44,.44];l.m.material.color.setRGB(...o.map((q,j)=>q*(1-s)+Math.min(1,l.c[j]*.6+.5)*s*(l.t=='blue'&&j<2?.5:1)));
    l.g.material.color.setRGB(...l.c.map(q=>q*s*.8))});
   R.render(scene,cam);tags();if(more)wake()};
